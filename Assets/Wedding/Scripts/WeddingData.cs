@@ -21,7 +21,8 @@ namespace WeddingRun
         // game over unless you slide under
         OverheadSign, OverheadBanner, OverheadFirecracker, OverheadNoren, OverheadGarland, OverheadBaxian,
         // special obstacles
-        SumoPig                                    // Nagoya miso pig: charges at you — jump!
+        SumoPig,                                   // Nagoya miso pig: charges at you — jump!
+        ScooterRider                               // Taipei scooter rider: charges at you — jump!
     }
 
     public class ItemDef
@@ -83,6 +84,7 @@ namespace WeddingRun
             Add(new ItemDef { id = ModelId.OverheadFirecracker, nameEn = "Firecrackers", nameJa = "爆竹", kind = ItemKind.Obstacle, nameZh = "鞭炮串", size = new Vector2(1.8f, 0), overhead = true });
             Add(new ItemDef { id = ModelId.OverheadNoren, nameEn = "Noren Curtain", nameJa = "のれん", kind = ItemKind.Obstacle, nameZh = "暖簾", size = new Vector2(2.0f, 0), overhead = true });
             Add(new ItemDef { id = ModelId.SumoPig, nameEn = "Miso Pig", nameJa = "味噌ブタ", kind = ItemKind.Obstacle, nameZh = "味噌豬", size = new Vector2(1.3f, 1.5f), charge = 7f });
+            Add(new ItemDef { id = ModelId.ScooterRider, nameEn = "Speeding Scooter", nameJa = "暴走スクーター", kind = ItemKind.Obstacle, nameZh = "暴衝機車", size = new Vector2(1.9f, 1.5f), charge = 7f });
             Add(new ItemDef { id = ModelId.OverheadBaxian, nameEn = "Festive Banner", nameJa = "八仙彩", kind = ItemKind.Obstacle, nameZh = "八仙彩", size = new Vector2(2.0f, 0), overhead = true });
             Add(new ItemDef { id = ModelId.OverheadGarland, nameEn = "Wedding Garland", nameJa = "「囍」ガーランド", kind = ItemKind.Obstacle, nameZh = "囍字彩帶", size = new Vector2(2.1f, 0), overhead = true });
         }
@@ -91,7 +93,7 @@ namespace WeddingRun
     }
 
     /// <summary>
-    /// One chapter of the couple's story: 香港 → 台北 → 金門 → 名古屋 → 名古屋港 → 婚禮會場, then the journey loops (endless).
+    /// One chapter of the couple's story: 香港 → 台北 → 名古屋 → 名古屋港 → 金門 → 文定 → 婚禮會場, then the 4 cities loop (endless).
     /// Visual theme only — difficulty depends on total distance, see <see cref="Stages.DifficultyAt"/>.
     /// </summary>
     public class StageDef
@@ -109,6 +111,7 @@ namespace WeddingRun
         public ModelId RandomFood => foods[Random.Range(0, foods.Length)];
         public ModelId[] obstacles;
         public ModelId overhead;   // slide-under obstacle for this city
+        public ModelId? charger;   // obstacle that runs at the player in this city (jump!)
         public Color skyTop, skyBottom, fog, farGround, midGround, road, roadLine, curb, light, ambient, petalA, petalB;
         public float lightIntensity = 1.1f;
         public float glow = 0.45f;  // how much the sun/moon light tints the horizon
@@ -147,7 +150,7 @@ namespace WeddingRun
             },
             new StageDef {
                 index = 1, theme = 2, shortName = "台北", nameZh = "台北", nameEn = "TAIPEI", nameJa = "台北", shortEn = "Taipei", shortJa = "台北", length = 490, brideJoins = true,
-                foods = new[] { ModelId.BubbleTea }, overhead = ModelId.OverheadBanner,
+                foods = new[] { ModelId.BubbleTea }, overhead = ModelId.OverheadBanner, charger = ModelId.ScooterRider,
                 obstacles = new[] { ModelId.Scooter, ModelId.Cone, ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3, ModelId.Barrier },
                 // night market at night
                 skyTop = C("#0E1033"), skyBottom = C("#4A3778"), fog = C("#3A3060"), farGround = C("#272A3E"), midGround = C("#4B4254"),
@@ -156,17 +159,8 @@ namespace WeddingRun
                 petalA = C("#FFB347"), petalB = C("#FF6B6B"),
             },
             new StageDef {
-                index = 2, theme = 1, shortName = "金門", nameZh = "金門", nameEn = "KINMEN", nameJa = "金門", shortEn = "Kinmen", shortJa = "金門", length = 560,
-                foods = new[] { ModelId.GongCandy }, overhead = ModelId.OverheadFirecracker,
-                obstacles = new[] { ModelId.LiquorJar, ModelId.BrickWall, ModelId.Cone, ModelId.GiftStack2, ModelId.GiftStack3 },
-                skyTop = C("#3E8EDB"), skyBottom = C("#D8F1FF"), fog = C("#BFE0F2"), farGround = C("#2E9BB0"), midGround = C("#E3CDA2"),
-                road = C("#C98E6B"), roadLine = C("#FFF3DE"), curb = C("#9C5B45"),
-                light = C("#FFF4E0"), ambient = C("#A9C7E0"), lightIntensity = 1.2f,
-                petalA = C("#FFFFFF"), petalB = C("#FFE08A"),
-            },
-            new StageDef {
-                index = 3, theme = 3, shortName = "名古屋", nameZh = "名古屋", nameEn = "NAGOYA", nameJa = "名古屋", shortEn = "Nagoya", shortJa = "名古屋", length = 420,
-                foods = new[] { ModelId.EbiFry, ModelId.MisoKatsu }, overhead = ModelId.OverheadNoren,
+                index = 2, theme = 3, shortName = "名古屋", nameZh = "名古屋", nameEn = "NAGOYA", nameJa = "名古屋", shortEn = "Nagoya", shortJa = "名古屋", length = 420,
+                foods = new[] { ModelId.EbiFry, ModelId.MisoKatsu }, overhead = ModelId.OverheadNoren, charger = ModelId.SumoPig,
                 obstacles = new[] { ModelId.Suitcase, ModelId.Cone, ModelId.Barrier, ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3 },
                 skyTop = C("#7EC0EE"), skyBottom = C("#FFE3EC"), fog = C("#F3D7E3"), farGround = C("#7DB88A"), midGround = C("#B9DB9F"),
                 road = C("#8D8A96"), roadLine = C("#FFFFFF"), curb = C("#E6E0E8"),
@@ -174,14 +168,23 @@ namespace WeddingRun
                 petalA = C("#FFC0D3"), petalB = C("#FFE4EE"),
             },
             new StageDef {
-                // Garden Pier at night, where he proposed. First lap only: later laps loop the 4 cities before it.
-                index = 4, theme = 5, shortName = "名古屋港", nameZh = "名古屋港", nameEn = "Port of Nagoya", nameJa = "名古屋港", shortEn = "Port of Nagoya", shortJa = "名古屋港", length = 315,
+                // Garden Pier at night, where he proposed. First lap only: later laps skip it (see LoopOrder).
+                index = 3, theme = 5, shortName = "名古屋港", nameZh = "名古屋港", nameEn = "Port of Nagoya", nameJa = "名古屋港", shortEn = "Port of Nagoya", shortJa = "名古屋港", length = 315,
                 foods = new[] { ModelId.Rose }, overhead = ModelId.OverheadNoren,
                 obstacles = new[] { ModelId.Suitcase, ModelId.Cone, ModelId.Barrier, ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3 },
                 skyTop = C("#0B0E2E"), skyBottom = C("#33295E"), fog = C("#262148"), farGround = C("#1A3360"), midGround = C("#4A4558"),
                 road = C("#3A3644"), roadLine = C("#F6E7A6"), curb = C("#6A6476"),
                 light = C("#FFD8A8"), ambient = C("#564C7E"), lightIntensity = 0.75f, glow = 0.22f, trueSky = 1f,
                 petalA = C("#FFE6A8"), petalB = C("#FFB0C8"),
+            },
+            new StageDef {
+                index = 4, theme = 1, shortName = "金門", nameZh = "金門", nameEn = "KINMEN", nameJa = "金門", shortEn = "Kinmen", shortJa = "金門", length = 560,
+                foods = new[] { ModelId.GongCandy }, overhead = ModelId.OverheadFirecracker,
+                obstacles = new[] { ModelId.LiquorJar, ModelId.BrickWall, ModelId.Cone, ModelId.GiftStack2, ModelId.GiftStack3 },
+                skyTop = C("#3E8EDB"), skyBottom = C("#D8F1FF"), fog = C("#BFE0F2"), farGround = C("#2E9BB0"), midGround = C("#E3CDA2"),
+                road = C("#C98E6B"), roadLine = C("#FFF3DE"), curb = C("#9C5B45"),
+                light = C("#FFF4E0"), ambient = C("#A9C7E0"), lightIntensity = 1.2f,
+                petalA = C("#FFFFFF"), petalB = C("#FFE08A"),
             },
             new StageDef {
                 // 文定: the engagement at the bride's family home in Kinmen (11 Oct 2026). First lap only.
@@ -205,11 +208,17 @@ namespace WeddingRun
         };
 
         public static readonly float FirstLapLength;
-        /// <summary>Later laps loop the 4 cities only (the wedding already happened).</summary>
+        /// <summary>
+        /// Later laps loop the 4 cities only (香港 → 台北 → 名古屋 → 金門): the port, the engagement and the wedding are
+        /// first-lap story chapters, so they are skipped even though the port sits between Nagoya and Kinmen.
+        /// </summary>
+        public static readonly int[] LoopOrder = { 0, 1, 2, 4 };
         public static readonly float LoopLength;
-        public const int LoopStages = 4;
+        public static int LoopStages => LoopOrder.Length;
+        public static bool InLoop(int index) => System.Array.IndexOf(LoopOrder, index) >= 0;
+        static readonly float[] loopStart;   // start of each LoopOrder stage inside a later lap
         /// <summary>Port of Nagoya: first lap only, and kept off the progress bar until the couple arrives.</summary>
-        public const int PortStage = 4;
+        public const int PortStage = 3;
         /// <summary>文定 (engagement): first lap only, revealed on arrival like the port.</summary>
         public const int EngagementStage = 5;
         public static bool HiddenUntilReached(int index) => index == PortStage || index == EngagementStage;
@@ -219,8 +228,14 @@ namespace WeddingRun
             float d = 0;
             foreach (var s in List) { s.startDistance = d; d += s.length; }
             FirstLapLength = d;
-            LoopLength = List[LoopStages].startDistance;
+            loopStart = new float[LoopOrder.Length];
+            d = 0;
+            for (int k = 0; k < LoopOrder.Length; k++) { loopStart[k] = d; d += List[LoopOrder[k]].length; }
+            LoopLength = d;
         }
+
+        /// <summary>Where stage <paramref name="index"/> starts inside lap <paramref name="lap"/> (later laps skip the story chapters).</summary>
+        static float LocalStart(int lap, int index) => lap == 0 ? List[index].startDistance : loopStart[Mathf.Max(0, System.Array.IndexOf(LoopOrder, index))];
 
         public static StageDef ByTheme(int theme)
         {
@@ -244,9 +259,14 @@ namespace WeddingRun
         public static int IndexAt(float distance)
         {
             float d = LocalDistance(distance);
-            int count = LapAt(distance) == 0 ? List.Length : LoopStages;
+            if (LapAt(distance) > 0)
+            {
+                int k = 0;
+                for (int i = 0; i < loopStart.Length; i++) if (d >= loopStart[i]) k = i;
+                return LoopOrder[k];
+            }
             int idx = 0;
-            for (int i = 0; i < count; i++) if (d >= List[i].startDistance) idx = i;
+            for (int i = 0; i < List.Length; i++) if (d >= List[i].startDistance) idx = i;
             return idx;
         }
 
@@ -254,7 +274,7 @@ namespace WeddingRun
         public static float StageProgress(float distance)
         {
             int i = IndexAt(distance);
-            return Mathf.Clamp01((LocalDistance(distance) - List[i].startDistance) / List[i].length);
+            return Mathf.Clamp01((LocalDistance(distance) - LocalStart(LapAt(distance), i)) / List[i].length);
         }
 
         /// <summary>Visual theme at this distance.</summary>
@@ -262,7 +282,7 @@ namespace WeddingRun
 
         /// <summary>Absolute distance where stage <paramref name="index"/> of lap <paramref name="lap"/> starts.</summary>
         public static float StartOf(int lap, int index) =>
-            (lap == 0 ? 0 : FirstLapLength + (lap - 1) * LoopLength) + List[index].startDistance;
+            (lap == 0 ? 0 : FirstLapLength + (lap - 1) * LoopLength) + LocalStart(lap, index);
 
         // ---------------- difficulty: grows with distance, forever ----------------
         public const float StartSpeed = 11f;
@@ -295,7 +315,7 @@ namespace WeddingRun
                 wBad = Mathf.Lerp(0.10f, 0.14f, t),
                 tallChance = distance < 150 ? 0 : Mathf.Lerp(0.08f, 0.35f, t),
                 doubleChance = distance < 300 ? 0 : Mathf.Lerp(0.08f, 0.30f, t),
-                slideChance = distance < 120 ? 0 : Mathf.Lerp(0.22f, 0.32f, t),
+                slideChance = distance < FirstLapLength ? 0 : Mathf.Lerp(0.22f, 0.32f, t),   // slide-under obstacles from lap 2 on
                 mixChance = distance < 600 ? 0 : Mathf.Lerp(0.10f, 0.35f, t),
                 rewardArcChance = Mathf.Lerp(0.45f, 0.25f, t),
                 movingBad = distance > 1200,
@@ -307,8 +327,9 @@ namespace WeddingRun
         {
             float d = LocalDistance(distance);
             int i = IndexAt(distance);
-            float local = Mathf.Clamp01((d - List[i].startDistance) / List[i].length);
-            if (LapAt(distance) > 0) return Mathf.Min(1f, (i + local) / LoopStages);   // 4 cities, then "next lap"
+            int lap = LapAt(distance);
+            float local = Mathf.Clamp01((d - LocalStart(lap, i)) / List[i].length);
+            if (lap > 0) return Mathf.Min(1f, (System.Array.IndexOf(LoopOrder, i) + local) / LoopStages);   // 4 cities, then "next lap"
             // first lap: the port and the engagement only appear on the bar once reached
             int hidden = 0;
             for (int k = i + 1; k < List.Length; k++) if (HiddenUntilReached(k)) hidden++;

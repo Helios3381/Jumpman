@@ -243,7 +243,7 @@ namespace WeddingRun
             Label(shieldPill, T("囍 護盾發動中", "囍 Shield ON", "囍 シールド中"), 30, Palette.Gold);
             shieldPill.gameObject.SetActive(false);
 
-            // journey progress 香港 → 台北 → 金門 → 名古屋 → (名古屋港 once reached) → 囍
+            // journey progress 香港 → 台北 → 名古屋 → (名古屋港 once reached) → 金門 → (文定 once reached) → 囍
             var bar = Card(hud, "Journey", new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(900, 116), new Color(1, 1, 1, 0.9f), Round32, 0.15f);
             var track = Rect(bar, "Track", new Vector2(0.5f, 0.5f), new Vector2(0, 14), new Vector2(760, 14));
             Img(track, Pill, H("#F3D9E2"));
@@ -280,12 +280,13 @@ namespace WeddingRun
             foreach (var img in hr.GetComponentsInChildren<Image>()) img.raycastTarget = false;
             foreach (var img in card.GetComponentsInChildren<Image>()) img.raycastTarget = false;
 
-            // "!" warning on the right edge when something charges in from off-screen
-            warnIcon = Rect(hud, "Warn", new Vector2(1, 0.5f), new Vector2(-80, 0), new Vector2(96, 96));
+            // "!" warning when something charges in from off-screen. It sits at the top right, under the pause button:
+            // the right edge at mid-height is where the thumb taps to jump, so a warning there was hidden by the hand
+            warnIcon = Rect(hud, "Warn", new Vector2(1, 1), new Vector2(-92, -230), new Vector2(120, 120));
             Img(warnIcon, Circle, Color.white).raycastTarget = false;
-            var wi = Rect(warnIcon, "In", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(82, 82));
+            var wi = Rect(warnIcon, "In", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(104, 104));
             Img(wi, Circle, Palette.Bad).raycastTarget = false;
-            Label(wi, "!", 66, Color.white);
+            Label(wi, "!", 84, Color.white);
             warnIcon.gameObject.SetActive(false);
 
             var pb = Btn(hud, "II", new Vector2(1, 1), new Vector2(-90, -90), new Vector2(104, 104), Style.Secondary, game.Pause, 44);
@@ -300,22 +301,21 @@ namespace WeddingRun
 
         public void HideHUD() => Hide(hud);
 
-        /// <summary>Blinking "!" at the right edge, at the screen height of <paramref name="world"/>.</summary>
+        /// <summary>Blinking "!" at the top right (clear of the thumb) when a charger is coming.</summary>
         public void Warn(Vector3 world)
         {
-            var cam = Camera.main;
-            if (!cam || !warnIcon) return;
-            Vector3 sp = cam.WorldToScreenPoint(new Vector3(cam.transform.position.x, world.y, 0));
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(hud, sp, null, out var local);
-            warnIcon.anchoredPosition = new Vector2(-80, local.y);
+            if (!warnIcon) return;
             warnIcon.gameObject.SetActive(true);
             var g = Group(warnIcon);
+            int id = ++warnId;   // a second charger restarts the blink; the first one's end must not hide it early
             Tween(1.2f, k =>
             {
-                g.alpha = Mathf.Repeat(k * 6f, 1f) < 0.65f ? 1f : 0.55f;
-                warnIcon.localScale = Vector3.one * (1f + Mathf.Sin(k * Mathf.PI * 6f) * 0.08f);
-            }, () => warnIcon.gameObject.SetActive(false));
+                if (id != warnId) return;
+                g.alpha = Mathf.Repeat(k * 6f, 1f) < 0.65f ? 1f : 0.75f;
+                warnIcon.localScale = Vector3.one * (1f + Mathf.Sin(k * Mathf.PI * 6f) * 0.1f);
+            }, () => { if (id == warnId) warnIcon.gameObject.SetActive(false); });
         }
+        int warnId;
 
         public void SetScore(int score, float distance)
         {
@@ -389,7 +389,7 @@ namespace WeddingRun
             int count = 0;
             for (int i = 0; i < n; i++)
             {
-                visible[i] = loop ? (i < Stages.LoopStages || i == n - 1) : !(Stages.HiddenUntilReached(i) && i > stage);
+                visible[i] = loop ? (Stages.InLoop(i) || i == n - 1) : !(Stages.HiddenUntilReached(i) && i > stage);
                 if (visible[i]) count++;
             }
             float spacing = 760f / Mathf.Max(1, count - 1);
@@ -524,7 +524,7 @@ namespace WeddingRun
         {
             gameOver = Stretch(root, "GameOver");
             Img(Stretch(gameOver, "Dim"), White, new Color(0.15f, 0.04f, 0.12f, 0.22f));
-            var card = Card(gameOver, "Card", new Vector2(0.5f, 0.5f), new Vector2(250, -10), new Vector2(1060, 900), Palette.Cream);
+            var card = Card(gameOver, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1060, 900), Palette.Cream);
 
             var head = Rect(card, "Head", new Vector2(0.5f, 1), new Vector2(0, 0), new Vector2(1060, 150), new Vector2(0.5f, 1));
             Img(head, Round32, Palette.Rose);
@@ -670,12 +670,12 @@ namespace WeddingRun
             Img(Stretch(howTo, "Dim"), White, new Color(0.15f, 0.04f, 0.12f, 0.6f));
             var card = Card(howTo, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 960), Palette.Cream);
             Label(card, T("玩法說明", "How to Play", "遊び方"), 60, Palette.Wine, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(800, 90));
-            Label(card, T("跳躍：點擊畫面 / 空白鍵 / ↑（按住更高・空中再點一次＝二段跳）　·　滑行：往下滑 / ↓（空中＝急降）\n香港 → 台北 → 金門 → 名古屋 → 婚禮會場，之後四個城市無限循環、越跑越快！", "Jump: tap / Space / ↑ (hold = higher, tap again in the air = double jump)  ·  Slide: swipe down / ↓ (in the air = drop)\nHong Kong → Taipei → Kinmen → Nagoya → Wedding, then the 4 cities loop forever, faster and faster!", "ジャンプ：タップ / スペース / ↑（長押しで高く・空中でもう一度＝2段ジャンプ）　·　スライド：下スワイプ / ↓（空中＝急降下）\n香港 → 台北 → 金門 → 名古屋 → 結婚式場、そのあとは4都市を無限ループ、どんどん速くなる！"), 32, Palette.Ink,
+            Label(card, T("跳躍：點擊畫面 / 空白鍵 / ↑（按住更高・空中再點一次＝二段跳）　·　滑行：往下滑 / ↓（空中＝急降，第 2 輪起出現要滑行的障礙）\n香港 → 台北 → 名古屋 → 金門 → 婚禮會場，之後四個城市無限循環、越跑越快！", "Jump: tap / Space / ↑ (hold = higher, tap again in the air = double jump)  ·  Slide: swipe down / ↓ (in the air = drop; slide-under obstacles appear from lap 2)\nHong Kong → Taipei → Nagoya → Kinmen → Wedding, then the 4 cities loop forever, faster and faster!", "ジャンプ：タップ / スペース / ↑（長押しで高く・空中でもう一度＝2段ジャンプ）　·　スライド：下スワイプ / ↓（空中＝急降下、スライドが必要な障害物は2周目から）\n香港 → 台北 → 名古屋 → 金門 → 結婚式場、そのあとは4都市を無限ループ、どんどん速くなる！"), 32, Palette.Ink,
                 new Vector2(0.5f, 1), new Vector2(0, -165), new Vector2(1400, 100), TextAlignmentOptions.Center, false);
 
             ModelId[] good = { ModelId.Heart, ModelId.Ring, ModelId.RedPacket, ModelId.PineappleBun, ModelId.BubbleTea, ModelId.GongCandy, ModelId.EbiFry, ModelId.MisoKatsu, ModelId.Rose, ModelId.WeddingCookie, ModelId.SweetTea, ModelId.Shield };
             ModelId[] bad = { ModelId.AlarmClock, ModelId.Briefcase, ModelId.RainCloud };
-            ModelId[] obs = { ModelId.Cone, ModelId.GiftStack2, ModelId.LiquorJar, ModelId.Suitcase, ModelId.ChampagneTower, ModelId.OverheadBanner, ModelId.OverheadFirecracker, ModelId.OverheadBaxian, ModelId.SumoPig };
+            ModelId[] obs = { ModelId.Cone, ModelId.GiftStack2, ModelId.LiquorJar, ModelId.Suitcase, ModelId.ChampagneTower, ModelId.OverheadBanner, ModelId.OverheadFirecracker, ModelId.OverheadBaxian, ModelId.SumoPig, ModelId.ScooterRider };
 
             Column(card, -480, T("加分道具", "Bonus items", "プラスアイテム"), Palette.Good, good, true);
             Column(card, 0, T("扣分道具（不會結束）", "Minus items (keep running)", "マイナスアイテム（セーフ）"), Palette.Bad, bad, true);

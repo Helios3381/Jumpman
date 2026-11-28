@@ -54,13 +54,16 @@ namespace WeddingRun
                 Shot($"0{4 + s}a_stage{s + 1}_banner");
                 yield return new WaitForSecondsRealtime(4.5f);
                 Shot($"0{4 + s}b_stage{s + 1}");
-                if (Stages.List[s].theme == 3)
+                var charger = Stages.List[s].charger;   // Taipei scooter, Nagoya miso pig
+                if (charger.HasValue)
                 {
-                    game.DebugSpawnAt(ModelId.SumoPig, 30f);
+                    game.DebugSpawnAt(charger.Value, 30f);
                     yield return new WaitForSecondsRealtime(0.35f);
-                    Shot("07c_pig_warning");
+                    Shot($"0{4 + s}c_{charger.Value}_warning");
                     yield return new WaitForSecondsRealtime(0.45f);
-                    Shot("07d_pig_charge");
+                    Shot($"0{4 + s}d_{charger.Value}_charge");
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Shot($"0{4 + s}e_{charger.Value}_close");
                 }
                 if (Stages.List[s].theme == 1)
                 {

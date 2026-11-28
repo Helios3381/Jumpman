@@ -371,21 +371,7 @@ namespace WeddingRun
                     break;
 
                 case ModelId.Scooter:
-                    {
-                        Color body = H("#58C4B0");
-                        foreach (float x in new[] { -0.62f, 0.62f })
-                        {
-                            Cyl(r, black, new Vector3(x, 0.28f, 0), 0.28f, 0.16f, new Vector3(90, 0, 0));
-                            Cyl(r, H("#C9CCD6"), new Vector3(x, 0.28f, -0.01f), 0.12f, 0.18f, new Vector3(90, 0, 0));
-                        }
-                        Box(r, body, new Vector3(0, 0.38f, 0), new Vector3(0.9f, 0.16f, 0.42f));
-                        Ball(r, body, new Vector3(-0.42f, 0.62f, 0), new Vector3(0.85f, 0.5f, 0.5f));
-                        Box(r, H("#2B2B33"), new Vector3(-0.38f, 0.9f, 0), new Vector3(0.7f, 0.12f, 0.36f));
-                        Box(r, body, new Vector3(0.55f, 0.75f, 0), new Vector3(0.22f, 0.8f, 0.4f), new Vector3(0, 0, -15));
-                        Box(r, H("#3A3A44"), new Vector3(0.66f, 1.18f, 0), new Vector3(0.08f, 0.08f, 0.8f));
-                        Ball(r, H("#FFF3B0"), new Vector3(0.7f, 0.98f, 0), new Vector3(0.12f, 0.16f, 0.2f), default, true);
-                        Box(r, H("#3A3A44"), new Vector3(-0.85f, 0.95f, 0), new Vector3(0.3f, 0.3f, 0.35f)); // rear box
-                    }
+                    ScooterBody(r, H("#58C4B0"), black);
                     break;
 
                 case ModelId.Suitcase:
@@ -462,6 +448,48 @@ namespace WeddingRun
                         }
                         Box(hd, Color.white, new Vector3(0, 0.3f, 0), new Vector3(0.5f, 0.08f, 0.82f));          // headband
                         Part(pg, MeshKit.Torus(0.12f, 0.035f, 12, 5, 300f), pinkDk, new Vector3(0.62f, 0.9f, 0), Vector3.one, new Vector3(0, 90, 0)); // curly tail
+                    }
+                    break;
+
+                case ModelId.ScooterRider:
+                    {
+                        // Taipei rider speeding at the player, made from the same pieces as the Taipei street: a scooter
+                        // like the ones parked along the night market (a little bigger, so an adult fits) and a
+                        // night-market visitor (BuildPerson) sitting on it in a helmet, scaled to the couple's size.
+                        // Built facing +X, then turned around to face -X like the other chargers
+                        var ride = Node(r, "Ride", Vector3.zero, new Vector3(0, 180, 0));
+                        var sc = Node(ride, "Scooter", Vector3.zero);
+                        sc.localScale = Vector3.one * 1.35f;
+                        Color c = H("#E5484D");
+                        foreach (float x in new[] { -0.45f, 0.45f })
+                        {
+                            Cyl(sc, H("#1D1B22"), new Vector3(x, 0.2f, 0), 0.2f, 0.12f, new Vector3(90, 0, 0));
+                            Cyl(sc, H("#C9CCD6"), new Vector3(x, 0.2f, 0), 0.08f, 0.14f, new Vector3(90, 0, 0));
+                        }
+                        Box(sc, c, new Vector3(-0.15f, 0.42f, 0), new Vector3(0.75f, 0.35f, 0.32f));                        // body
+                        Box(sc, H("#2B2B33"), new Vector3(-0.2f, 0.63f, 0), new Vector3(0.55f, 0.08f, 0.26f));              // seat
+                        Box(sc, H("#3A3A44"), new Vector3(0.12f, 0.3f, 0), new Vector3(0.3f, 0.05f, 0.3f));                // floorboard
+                        Box(sc, c, new Vector3(0.38f, 0.55f, 0), new Vector3(0.14f, 0.6f, 0.28f), new Vector3(0, 0, -12)); // front column
+                        Box(sc, H("#3A3A44"), new Vector3(0.36f, 0.95f, 0), new Vector3(0.05f, 0.25f, 0.05f), new Vector3(0, 0, -12)); // stem
+                        Box(sc, H("#3A3A44"), new Vector3(0.33f, 1.06f, 0), new Vector3(0.06f, 0.06f, 0.62f));             // handlebar
+                        Ball(sc, H("#FFF3B0"), new Vector3(0.48f, 0.78f, 0), new Vector3(0.1f, 0.12f, 0.14f), default, true); // headlight
+                        Box(sc, H("#3A3A44"), new Vector3(-0.58f, 0.78f, 0), new Vector3(0.24f, 0.24f, 0.28f));            // rear box
+
+                        var pr = BuildPerson(ride, 4321, false, false, true);
+                        const float size = 1.15f;   // night-market visitors are a bit smaller than the couple
+                        pr.root.localScale = Vector3.one * size;
+                        float k = pr.body.localScale.x * size;   // body height scale
+                        pr.root.localPosition = new Vector3(-0.2f, 0.9f - 0.62f * k, 0);   // hips on the seat
+                        pr.body.localEulerAngles = new Vector3(0, 0, -12);                 // leaning into the ride
+                        pr.legL.localEulerAngles = pr.legR.localEulerAngles = new Vector3(0, 0, 78);   // thighs forward, feet towards the floorboard
+                        pr.armL.localEulerAngles = pr.armR.localEulerAngles = new Vector3(0, 0, 62);   // hands on the handlebar
+                        // open-face helmet over the hair, with a white stripe and a chin strap
+                        // (set back on the head so the face and eyes stay visible)
+                        Ball(pr.head, H("#E5383B"), new Vector3(-0.08f, 0.4f, 0), new Vector3(0.62f, 0.46f, 0.66f));
+                        Box(pr.head, Color.white, new Vector3(-0.08f, 0.52f, 0), new Vector3(0.46f, 0.06f, 0.68f));
+                        Box(pr.head, H("#3A3A44"), new Vector3(0.2f, 0.44f, 0), new Vector3(0.12f, 0.04f, 0.5f), new Vector3(0, 0, -20));
+                        foreach (float z in new[] { -0.28f, 0.28f })
+                            Box(pr.head, H("#2A2230"), new Vector3(0.02f, 0.13f, z), new Vector3(0.03f, 0.24f, 0.02f), new Vector3(0, 0, -15));
                     }
                     break;
 
@@ -543,6 +571,23 @@ namespace WeddingRun
                     }
                     break;
             }
+        }
+
+        /// <summary>A scooter facing +X (shared by the parked Taipei scooter and the charging rider).</summary>
+        static void ScooterBody(Transform r, Color body, Color tyre)
+        {
+            foreach (float x in new[] { -0.62f, 0.62f })
+            {
+                Cyl(r, tyre, new Vector3(x, 0.28f, 0), 0.28f, 0.16f, new Vector3(90, 0, 0));
+                Cyl(r, H("#C9CCD6"), new Vector3(x, 0.28f, -0.01f), 0.12f, 0.18f, new Vector3(90, 0, 0));
+            }
+            Box(r, body, new Vector3(0, 0.38f, 0), new Vector3(0.9f, 0.16f, 0.42f));
+            Ball(r, body, new Vector3(-0.42f, 0.62f, 0), new Vector3(0.85f, 0.5f, 0.5f));
+            Box(r, H("#2B2B33"), new Vector3(-0.38f, 0.9f, 0), new Vector3(0.7f, 0.12f, 0.36f));
+            Box(r, body, new Vector3(0.55f, 0.75f, 0), new Vector3(0.22f, 0.8f, 0.4f), new Vector3(0, 0, -15));
+            Box(r, H("#3A3A44"), new Vector3(0.66f, 1.18f, 0), new Vector3(0.08f, 0.08f, 0.8f));
+            Ball(r, H("#FFF3B0"), new Vector3(0.7f, 0.98f, 0), new Vector3(0.12f, 0.16f, 0.2f), default, true);
+            Box(r, H("#3A3A44"), new Vector3(-0.85f, 0.95f, 0), new Vector3(0.3f, 0.3f, 0.35f)); // rear box
         }
 
         /// <summary>Two posts behind the lane and a beam reaching over it (overhead obstacles hang from it).</summary>
@@ -741,7 +786,7 @@ namespace WeddingRun
         static Color black() => H("#1A1620");
 
         /// <summary>A simple wedding guest / night-market visitor. Returns the arm nodes for waving.</summary>
-        public class Person { public Transform root, body, armL, armR, legL, legR; public bool elder; }
+        public class Person { public Transform root, body, armL, armR, legL, legR, head; public bool elder; }
 
         public static Transform BuildGuest(Transform parent, int seed, out Transform armL, out Transform armR)
         {
@@ -757,12 +802,13 @@ namespace WeddingRun
         public const float CaneArmAngle = 22f;
 
         /// <param name="elder">Kinmen villagers: white hair, a slight stoop, a walking stick, some in straw hats.</param>
-        public static Person BuildPerson(Transform parent, int seed, bool withBag, bool elder = false)
+        /// <param name="man">Always a man (the scooter rider: a skirt does not sit well on a scooter).</param>
+        public static Person BuildPerson(Transform parent, int seed, bool withBag, bool elder = false, bool man = false)
         {
             var pr = new Person { elder = elder };
             var rnd = new System.Random(seed);
             Color Pick(params string[] hex) => H(hex[rnd.Next(hex.Length)]);
-            bool woman = rnd.NextDouble() < 0.5;
+            bool woman = rnd.NextDouble() < 0.5 && !man;
             float s = (elder ? 1.05f : 0.82f) + (float)rnd.NextDouble() * (elder ? 0.1f : 0.12f);
             var root = Node(parent, "Guest", Vector3.zero);
             var body = Node(root, "Body", Vector3.zero);
@@ -839,7 +885,7 @@ namespace WeddingRun
                 Box(bag, Pick("#E4577E", "#F2C14E", "#8FC8F0", "#FFFFFF", "#9ED9C3"), new Vector3(0, -0.12f, 0), new Vector3(0.34f, 0.3f, 0.14f));
                 Box(bag, H("#2A2230"), new Vector3(0, 0.07f, 0), new Vector3(0.2f, 0.08f, 0.02f));
             }
-            pr.root = root; pr.body = body; pr.armL = armL; pr.armR = armR;
+            pr.root = root; pr.body = body; pr.armL = armL; pr.armR = armR; pr.head = head;
             return pr;
         }
 

@@ -793,7 +793,7 @@ namespace WeddingRun
         public void DebugSpawnAt(ModelId id, float x)
         {
             Spawn(id, x, 0);
-            if (id == ModelId.SumoPig) ui.Warn(new Vector3(0, 0.9f, 0));
+            if (ItemDef.Get(id).charge > 0) ui.Warn(new Vector3(0, 0.9f, 0));
         }
         [System.NonSerialized] public bool debugInvincible;   // AutoShot only
 
@@ -819,7 +819,7 @@ namespace WeddingRun
             var h = new Hazard { def = def, t = go.transform, x = x, y = y, bobAmp = bob, bobPhase = Random.value * 6f, width = def.size.x, vx = def.charge };
             go.transform.position = new Vector3(x, y, 0);
             if (def.kind == ItemKind.Obstacle && !def.overhead) go.transform.rotation = Quaternion.Euler(0, Random.Range(-12f, 12f), 0);
-            if (def.charge > 0) go.transform.rotation = Quaternion.Euler(0, -28f, 0);   // faces the player while charging
+            if (def.charge > 0) go.transform.rotation = Quaternion.Euler(0, -28f, 0);   // chargers are built facing -X; turn a little towards the camera
             hazards.Add(h);
             return h;
         }
@@ -833,11 +833,11 @@ namespace WeddingRun
 
             if (r < df.wObstacle)
             {
-                // ---- Nagoya: the miso-katsu pig charges at you (jump!)
-                if (s.theme == 3 && Random.value < 0.24f && ChargerFits())
+                // ---- Taipei scooter / Nagoya miso pig: charges at you (jump!)
+                if (s.charger.HasValue && Random.value < 0.24f && ChargerFits(s.charger.Value))
                 {
                     float px = SpawnX + 12f;
-                    Spawn(ModelId.SumoPig, px, 0);
+                    Spawn(s.charger.Value, px, 0);
                     ui.Warn(new Vector3(0, 0.9f, 0));
                     PlaySfx(SfxBank.Beep, 0.6f, 0.7f);
                     return 14f;
@@ -874,9 +874,9 @@ namespace WeddingRun
                     Spawn(id2, x2, 0);
                     length = x2 - x0 + d2.size.x;
                 }
-                else if (!d.tall && Random.value < df.mixChance)
+                else if (!d.tall && df.slideChance > 0 && Random.value < df.mixChance)
                 {
-                    // land, then immediately slide
+                    // land, then immediately slide (lap 2 on, like every slide-under obstacle)
                     float x2 = x0 + d.size.x / 2 + speed * 0.62f + 1.2f;
                     Spawn(s.overhead, x2, 0);
                     length = x2 - x0 + ItemDef.Get(s.overhead).size.x;
@@ -937,9 +937,9 @@ namespace WeddingRun
         }
 
         /// <summary>A charger must not reach the player too soon after the previous obstacle.</summary>
-        bool ChargerFits()
+        bool ChargerFits(ModelId charger)
         {
-            float arrive = (SpawnX + 12f - CoupleRunner.GroomX) / (speed + ItemDef.Get(ModelId.SumoPig).charge);
+            float arrive = (SpawnX + 12f - CoupleRunner.GroomX) / (speed + ItemDef.Get(charger).charge);
             foreach (var h in hazards)
             {
                 if (h.done || h.def.kind != ItemKind.Obstacle || h.x < CoupleRunner.GroomX) continue;

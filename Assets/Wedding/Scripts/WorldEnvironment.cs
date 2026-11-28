@@ -6,7 +6,7 @@ namespace WeddingRun
 {
     /// <summary>
     /// Sky, road, parallax city skylines and particles. Each stage of the journey has its own skyline
-    /// (香港 → 金門 → 台北 → 名古屋 → 婚禮) that rises up while the previous one sinks away.
+    /// (香港 → 台北 → 名古屋 → 名古屋港 → 金門 → 文定 → 婚禮) that rises up while the previous one sinks away.
     /// </summary>
     public class WorldEnvironment : MonoBehaviour
     {
