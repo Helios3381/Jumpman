@@ -123,7 +123,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &255220380
+--- !u!1 &623471962
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -131,70 +131,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 255220382}
-  - component: {fileID: 255220381}
-  m_Layer: 0
-  m_Name: WeddingGame
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &255220381
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 255220380}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c06f6076a6dfc48639f62b65e7118706, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  groomName: "\u51F1\u9298"
-  brideName: "\u8A60\u8431"
-  weddingDate: 2027.01.01
-  litMaterial: {fileID: 2100000, guid: cef8b25e22794482f9f4c7e0413fbef2, type: 2}
-  unlitMaterial: {fileID: 2100000, guid: 52f84790460384c77a1867de8920275a, type: 2}
-  vertexColorMaterial: {fileID: 2100000, guid: 68ca25842390f4625a2794c1ce7b4b69, type: 2}
-  fadeMaterial: {fileID: 2100000, guid: f2ae165b2d48b486fa2842809f9e19f9, type: 2}
-  fontBold: {fileID: 11400000, guid: 7800fae058e174d2b878de4a4206664b, type: 2}
-  fontRegular: {fileID: 11400000, guid: 7800fae058e174d2b878de4a4206664b, type: 2}
-  fontJapanese: {fileID: 11400000, guid: d877c653244f948dbb2f5f3c0d6f1c03, type: 2}
-  music: {fileID: 8300000, guid: 25cab2cb038393d499c2ef12d6c5fe30, type: 3}
-  gameOverMusic: {fileID: 8300000, guid: 1637b1160c441e94cb35580a7a9936c8, type: 3}
-  jumpSound: {fileID: 8300000, guid: 08ab7053d586c458db3774d33c141a4b, type: 3}
-  crashSound: {fileID: 8300000, guid: 4bcde6de2166e41e284ec46d8a01fb90, type: 3}
-  leaderboardId: highscores
-  autoPilot: 0
-  debugStartDistance: 0
---- !u!4 &255220382
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 255220380}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &261605189
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 261605192}
-  - component: {fileID: 261605191}
-  - component: {fileID: 261605190}
+  - component: {fileID: 623471965}
+  - component: {fileID: 623471964}
+  - component: {fileID: 623471963}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -202,13 +141,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &261605190
+--- !u!114 &623471963
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 261605189}
+  m_GameObject: {fileID: 623471962}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
@@ -222,13 +161,13 @@ MonoBehaviour:
   m_InputActionsPerSecond: 10
   m_RepeatDelay: 0.5
   m_ForceModuleActive: 0
---- !u!114 &261605191
+--- !u!114 &623471964
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 261605189}
+  m_GameObject: {fileID: 623471962}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
@@ -237,13 +176,13 @@ MonoBehaviour:
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
---- !u!4 &261605192
+--- !u!4 &623471965
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 261605189}
+  m_GameObject: {fileID: 623471962}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -252,7 +191,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &364309382
+--- !u!1 &904600124
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -260,9 +199,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 364309385}
-  - component: {fileID: 364309384}
-  - component: {fileID: 364309383}
+  - component: {fileID: 904600127}
+  - component: {fileID: 904600126}
+  - component: {fileID: 904600125}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -270,21 +209,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &364309383
+--- !u!81 &904600125
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 364309382}
+  m_GameObject: {fileID: 904600124}
   m_Enabled: 1
---- !u!20 &364309384
+--- !u!20 &904600126
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 364309382}
+  m_GameObject: {fileID: 904600124}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -329,13 +268,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &364309385
+--- !u!4 &904600127
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 364309382}
+  m_GameObject: {fileID: 904600124}
   serializedVersion: 2
   m_LocalRotation: {x: 0.05233596, y: 0, z: 0, w: 0.9986295}
   m_LocalPosition: {x: 1.5, y: 5.2, z: -19}
@@ -344,7 +283,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &924038306
+--- !u!1 &1440254036
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -352,8 +291,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 924038308}
-  - component: {fileID: 924038307}
+  - component: {fileID: 1440254038}
+  - component: {fileID: 1440254037}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -361,13 +300,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &924038307
+--- !u!108 &1440254037
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 924038306}
+  m_GameObject: {fileID: 1440254036}
   m_Enabled: 1
   serializedVersion: 10
   m_Type: 1
@@ -423,15 +362,76 @@ Light:
   m_UseViewFrustumForShadowCasterCull: 1
   m_ShadowRadius: 0
   m_ShadowAngle: 0
---- !u!4 &924038308
+--- !u!4 &1440254038
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 924038306}
+  m_GameObject: {fileID: 1440254036}
   serializedVersion: 2
   m_LocalRotation: {x: 0.38791165, y: -0.27470842, z: 0.12230807, w: 0.8712638}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1936184586
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1936184588}
+  - component: {fileID: 1936184587}
+  m_Layer: 0
+  m_Name: WeddingGame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1936184587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936184586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c06f6076a6dfc48639f62b65e7118706, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  groomName: "\u51F1\u9298"
+  brideName: "\u8A60\u8431"
+  weddingDate: 2027.01.01
+  litMaterial: {fileID: 2100000, guid: cef8b25e22794482f9f4c7e0413fbef2, type: 2}
+  unlitMaterial: {fileID: 2100000, guid: 52f84790460384c77a1867de8920275a, type: 2}
+  vertexColorMaterial: {fileID: 2100000, guid: 68ca25842390f4625a2794c1ce7b4b69, type: 2}
+  fadeMaterial: {fileID: 2100000, guid: f2ae165b2d48b486fa2842809f9e19f9, type: 2}
+  fontBold: {fileID: 11400000, guid: 7800fae058e174d2b878de4a4206664b, type: 2}
+  fontRegular: {fileID: 11400000, guid: 7800fae058e174d2b878de4a4206664b, type: 2}
+  fontJapanese: {fileID: 11400000, guid: d877c653244f948dbb2f5f3c0d6f1c03, type: 2}
+  music: {fileID: 8300000, guid: 25cab2cb038393d499c2ef12d6c5fe30, type: 3}
+  gameOverMusic: {fileID: 8300000, guid: 1637b1160c441e94cb35580a7a9936c8, type: 3}
+  jumpSound: {fileID: 8300000, guid: 08ab7053d586c458db3774d33c141a4b, type: 3}
+  crashSound: {fileID: 8300000, guid: 4bcde6de2166e41e284ec46d8a01fb90, type: 3}
+  leaderboardId: highscores
+  autoPilot: 0
+  debugStartDistance: 0
+--- !u!4 &1936184588
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936184586}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -442,7 +442,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 364309385}
-  - {fileID: 924038308}
-  - {fileID: 261605192}
-  - {fileID: 255220382}
+  - {fileID: 904600127}
+  - {fileID: 1440254038}
+  - {fileID: 623471965}
+  - {fileID: 1936184588}

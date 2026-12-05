@@ -9,7 +9,9 @@ namespace WeddingRun
 {
     /// <summary>
     /// "Helios Studios" logo intro shown once per launch, between loading and the title screen.
-    /// Everything (background, sun emblem, light sweep) is drawn in code so the WebGL download gains no image or video.
+    /// The emblem is the official site's logo: a polished gold sun (sixteen tapered rays, long and short in turn) on a
+    /// lacquered navy tile with a gloss, a lit gold edge and a band of light that crosses it.
+    /// Everything (background, logo, light sweeps) is drawn in code so the WebGL download gains no image or video.
     /// Tap, click or any key skips it.
     /// </summary>
     public class IntroSplash : MonoBehaviour, IPointerDownHandler
@@ -27,13 +29,27 @@ namespace WeddingRun
         // The first frames after the WebGL loader finishes can take very long; clamping keeps them from skipping the animation.
         const float MaxStep = 1f / 30f;
 
-        static readonly Color BgCenter = Stages.C("#3A1E1A");
-        static readonly Color BgEdge = Stages.C("#120A0C");
-        static readonly Color Warm = Stages.C("#FFD9A0");
+        // Studio night colours, as behind the logo on the official site
+        static readonly Color BgCenter = Stages.C("#1A2236");
+        static readonly Color BgEdge = Stages.C("#0A0E18");
+        static readonly Color GlowGold = Stages.C("#E2B35E");
         static readonly Color SweepColor = Stages.C("#FFF6E0");
 
+        // Logo colours, from the site's favicon.svg
+        static readonly Color TileTop = Stages.C("#222C47");
+        static readonly Color TileBottom = Stages.C("#0A0E18");
+        static readonly Color HaloGold = Stages.C("#F0CD7A");
+        static readonly Color EdgeGold = Stages.C("#F6DC95");
+        static readonly (float t, Color c)[] GoldStops =
+        {
+            (0f, Stages.C("#FFF6D5")), (0.22f, Stages.C("#F0CD7A")), (0.48f, Stages.C("#A8732A")),
+            (0.68f, Stages.C("#F6DC95")), (0.84f, Stages.C("#D9A84F")), (1f, Stages.C("#9C6A24")),
+        };
+        const int LogoTex = 256;
+        const float TileSize = 240f;
+
         CanvasGroup group;
-        RectTransform emblem, rays, logo;
+        RectTransform emblem, rays, core, tileSweep, logo;
         Image glow;
         TextMeshProUGUI word, sub;
         Image line;
@@ -71,15 +87,23 @@ namespace WeddingRun
             logo = Rect(root, "Logo", new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(1200, 600));
 
             var g = Rect(logo, "Glow", new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(560, 560));
-            glow = Img(g, Sprite.Create(Glow(64), new Rect(0, 0, 64, 64), Vector2.one * 0.5f), new Color(Warm.r, Warm.g, Warm.b, 0));
+            glow = Img(g, Sprite.Create(Glow(64), new Rect(0, 0, 64, 64), Vector2.one * 0.5f), new Color(GlowGold.r, GlowGold.g, GlowGold.b, 0));
             glow.raycastTarget = false;
 
-            emblem = Rect(logo, "Emblem", new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(220, 220));
-            var sun = Sprite.Create(SunTexture(256, false), new Rect(0, 0, 256, 256), Vector2.one * 0.5f);
-            var ray = Sprite.Create(SunTexture(256, true), new Rect(0, 0, 256, 256), Vector2.one * 0.5f);
-            rays = Rect(emblem, "Rays", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220, 220));
-            Img(rays, ray, Palette.Gold).raycastTarget = false;
-            Img(Rect(emblem, "Core", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220, 220)), sun, Warm).raycastTarget = false;
+            emblem = Rect(logo, "Emblem", new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(TileSize, TileSize));
+            // The tile masks everything on it, so the light band stays inside the rounded square.
+            var tile = Stretch(emblem, "Tile");
+            Img(tile, LogoSprite(TileBase), Color.white).raycastTarget = false;
+            tile.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            rays = Stretch(tile, "Rays");
+            Img(rays, LogoSprite(SunRays), Color.white).raycastTarget = false;
+            core = Stretch(tile, "Disc");
+            Img(core, LogoSprite(SunDisc), Color.white).raycastTarget = false;
+            Img(Stretch(tile, "Gloss"), LogoSprite(TileGloss), Color.white).raycastTarget = false;
+            var band = Rect(tile, "SweepBand", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            band.localRotation = Quaternion.Euler(0, 0, -25f);
+            tileSweep = Rect(band, "Sweep", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(70, 420));
+            Img(tileSweep, Sprite.Create(SweepBand(32, 8), new Rect(0, 0, 32, 8), Vector2.one * 0.5f), Color.white).raycastTarget = false;
 
             word = Label(logo, Wordmark, 150, Palette.Cream, new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(1200, 180));
             word.enableWordWrapping = false; word.enableAutoSizing = false;
@@ -143,8 +167,13 @@ namespace WeddingRun
             float e = Phase(t, EmblemIn, EmblemDur);
             emblem.localScale = Vector3.one * Mathf.LerpUnclamped(0.55f, 1f, EaseOutBack(e));
             SetAlpha(emblem, EaseOutCubic(Mathf.Clamp01(e * 2f)));
-            rays.localRotation = Quaternion.Euler(0, 0, -t * 14f);
-            glow.color = new Color(Warm.r, Warm.g, Warm.b, 0.38f * EaseOutCubic(e) + 0.06f * Mathf.Sin(t * 3f) * e);
+            // The disc grows, then the rays turn into place; a band of light crosses the tile with the text sweep.
+            core.localScale = Vector3.one * Mathf.Max(0f, EaseOutBack(Phase(t, EmblemIn + 0.05f, 0.6f)));
+            float r = EaseOutCubic(Phase(t, EmblemIn + 0.15f, 0.9f));
+            rays.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(40f, 0f, r));
+            rays.localScale = Vector3.one * Mathf.Lerp(0.55f, 1f, r);
+            tileSweep.anchoredPosition = new Vector2(Mathf.Lerp(-260f, 260f, Mathf.SmoothStep(0, 1, Phase(t, SweepIn - 0.1f, SweepDur))), 0);
+            glow.color = new Color(GlowGold.r, GlowGold.g, GlowGold.b, 0.32f * EaseOutCubic(e) + 0.05f * Mathf.Sin(t * 3f) * e);
 
             float w = Phase(t, WordIn, WordDur);
             word.alpha = EaseOutCubic(w);
@@ -238,35 +267,117 @@ namespace WeddingRun
             return tex;
         }
 
-        /// <summary>Sun emblem: a ring with a filled core, or (rays = true) twelve tapered rays around it.</summary>
-        static Texture2D SunTexture(int size, bool raysOnly)
+        // --- Logo layers, drawn in the site's 64-unit grid (y down, as in favicon.svg) ---
+
+        static Sprite LogoSprite(Func<Vector2, float, Color> shade)
         {
-            const int RayCount = 12;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            var px = new Color[size * size];
-            float aa = 1.5f / size;
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = (x + 0.5f) / size - 0.5f, dy = (y + 0.5f) / size - 0.5f;
-                    float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    float a;
-                    if (raysOnly)
-                    {
-                        float ang = Mathf.Atan2(dy, dx) * RayCount / (2 * Mathf.PI);
-                        float f = Mathf.Abs(ang - Mathf.Round(ang));                       // 0 at a ray's centre line
-                        float along = Mathf.InverseLerp(0.30f, 0.49f, r);
-                        float width = Mathf.Lerp(0.16f, 0.02f, along);
-                        a = r < 0.30f || r > 0.49f ? 0 : Mathf.Clamp01((width - f) / 0.03f) * Mathf.Clamp01((0.49f - r) / aa);
-                    }
-                    else
-                    {
-                        float core = Mathf.Clamp01((0.16f - r) / aa);
-                        float ring = Mathf.Clamp01((0.025f - Mathf.Abs(r - 0.235f)) / aa);
-                        a = Mathf.Max(core, ring);
-                    }
-                    px[y * size + x] = new Color(1, 1, 1, a);
-                }
+            var tex = new Texture2D(LogoTex, LogoTex, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[LogoTex * LogoTex];
+            float pixel = 64f / LogoTex;
+            for (int y = 0; y < LogoTex; y++)
+                for (int x = 0; x < LogoTex; x++)
+                    px[y * LogoTex + x] = shade(new Vector2((x + 0.5f) * pixel, 64f - (y + 0.5f) * pixel), pixel);
+            tex.SetPixels(px); tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, LogoTex, LogoTex), Vector2.one * 0.5f);
+        }
+
+        static float Cover(float distance, float pixel) => Mathf.Clamp01(0.5f - distance / pixel);
+
+        /// <summary>Signed distance to the rounded tile (64 square, corner radius 15).</summary>
+        static float TileDistance(Vector2 g)
+        {
+            var q = new Vector2(Mathf.Abs(g.x - 32f), Mathf.Abs(g.y - 32f)) - new Vector2(17f, 17f);
+            return new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - 15f;
+        }
+
+        /// <summary>The navy tile with a soft gold halo behind the sun.</summary>
+        static Color TileBase(Vector2 g, float pixel)
+        {
+            var c = Color.Lerp(TileTop, TileBottom, g.y / 64f);
+            c = Color.Lerp(c, HaloGold, 0.28f * Mathf.Clamp01(1f - Vector2.Distance(g, new Vector2(32f, 32f)) / 28f));
+            c.a = Cover(TileDistance(g), pixel);
+            return c;
+        }
+
+        /// <summary>Gloss over the top of the tile and the gold edge line, bright at the top and bottom.</summary>
+        static Color TileGloss(Vector2 g, float pixel)
+        {
+            float u = (g.x - 32f) / 32f;
+            // Half the site's strength: the project renders in linear colour, where white overlays read brighter.
+            float gloss = g.y < 25f + 5f * (1f - u * u) ? 0.1f * Mathf.Clamp01(1f - g.y / 30f) : 0f;
+            float v = g.y / 64f;
+            float edgeAlpha = v < 0.5f ? Mathf.Lerp(0.95f, 0.3f, v * 2f) : Mathf.Lerp(0.3f, 0.65f, v * 2f - 1f);
+            var edgeColor = v < 0.5f ? Color.Lerp(EdgeGold, GlowGold, v * 2f) : Color.Lerp(GlowGold, EdgeGold, v * 2f - 1f);
+            float d = TileDistance(g);
+            float edge = edgeAlpha * 0.85f * Cover(Mathf.Abs(d + 0.4f) - 0.4f, pixel);
+            // Edge over gloss, both straight alpha
+            float a = edge + gloss * (1f - edge);
+            if (a <= 0f) return Color.clear;
+            var c = (edgeColor * edge + Color.white * gloss * (1f - edge)) / a;
+            c.a = a * Cover(d, pixel);
+            return c;
+        }
+
+        /// <summary>Sixteen tapered rays, long and short in turn, in polished gold.</summary>
+        static Color SunRays(Vector2 g, float pixel)
+        {
+            float best = float.MaxValue;
+            var centre = new Vector2(32f, 32f);
+            for (int i = 0; i < 16; i++)
+            {
+                float ang = i * Mathf.PI / 8f - Mathf.PI / 2f;
+                float tip = i % 2 == 0 ? 25f : 20f, half = i % 2 == 0 ? 1.9f : 1.4f;
+                var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                var side = new Vector2(-dir.y, dir.x) * half;
+                var b = centre + dir * 13.5f;
+                best = Mathf.Min(best, Triangle(g, b + side, centre + dir * tip, b - side));
+            }
+            var c = GoldAt(((g.x - 7f) + (g.y - 7f)) / 100f);
+            c.a = Cover(best, pixel);
+            return c;
+        }
+
+        /// <summary>The gold disc with a white highlight on its upper left.</summary>
+        static Color SunDisc(Vector2 g, float pixel)
+        {
+            var c = GoldAt(((g.x - 22.5f) + (g.y - 22.5f)) / 38f);
+            float r = Vector2.Distance(g, new Vector2(22.5f + 19f * 0.36f, 22.5f + 19f * 0.3f)) / (19f * 0.7f);
+            float spec = r < 0.35f ? Mathf.Lerp(0.9f, 0.22f, r / 0.35f) : Mathf.Lerp(0.22f, 0f, Mathf.Clamp01((r - 0.35f) / 0.65f));
+            c = Color.Lerp(c, Color.white, spec);
+            c.a = Cover(Vector2.Distance(g, new Vector2(32f, 32f)) - 9.5f, pixel);
+            return c;
+        }
+
+        static Color GoldAt(float t)
+        {
+            t = Mathf.Clamp01(t);
+            for (int i = 1; i < GoldStops.Length; i++)
+                if (t <= GoldStops[i].t)
+                    return Color.Lerp(GoldStops[i - 1].c, GoldStops[i].c, Mathf.InverseLerp(GoldStops[i - 1].t, GoldStops[i].t, t));
+            return GoldStops[GoldStops.Length - 1].c;
+        }
+
+        /// <summary>Signed distance to a triangle (negative inside).</summary>
+        static float Triangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+        {
+            Vector2 e0 = b - a, e1 = c - b, e2 = a - c, v0 = p - a, v1 = p - b, v2 = p - c;
+            Vector2 pq0 = v0 - e0 * Mathf.Clamp01(Vector2.Dot(v0, e0) / Vector2.Dot(e0, e0));
+            Vector2 pq1 = v1 - e1 * Mathf.Clamp01(Vector2.Dot(v1, e1) / Vector2.Dot(e1, e1));
+            Vector2 pq2 = v2 - e2 * Mathf.Clamp01(Vector2.Dot(v2, e2) / Vector2.Dot(e2, e2));
+            float s = Mathf.Sign(e0.x * e2.y - e0.y * e2.x);
+            float dx = Mathf.Min(Mathf.Min(Vector2.Dot(pq0, pq0), Vector2.Dot(pq1, pq1)), Vector2.Dot(pq2, pq2));
+            float dy = Mathf.Min(Mathf.Min(s * (v0.x * e0.y - v0.y * e0.x), s * (v1.x * e1.y - v1.y * e1.x)), s * (v2.x * e2.y - v2.y * e2.x));
+            return -Mathf.Sqrt(dx) * Mathf.Sign(dy);
+        }
+
+        /// <summary>A vertical band of white light, transparent at both sides and brightest in the middle.</summary>
+        static Texture2D SweepBand(int width, int height)
+        {
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[width * height];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                    px[y * width + x] = new Color(1, 1, 1, 0.3f * (1f - Mathf.Abs((x + 0.5f) / width * 2f - 1f)));
             tex.SetPixels(px); tex.Apply();
             return tex;
         }
