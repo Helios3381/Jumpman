@@ -166,13 +166,8 @@ namespace WeddingRun
             // On the web page the music starts when the guest enters full screen (WebStartBGM).
             // No game music while the logo intro is on screen: only the logo's own sound is heard.
             // The title is shown as the logo starts fading; the music waits until the logo has gone.
-            musicAfterIntro = webAudioAllowed;
             if (GetComponent<AutoShot>() != null) { ui.ShowTitle(); EndIntro(); }
-            else
-            {
-                introPlaying = true;
-                IntroSplash.Play(ui.ShowTitle, EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed);
-            }
+            else IntroSplash.Play(ui.ShowTitle, EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed);
             FitCamera();
         }
 
@@ -1154,7 +1149,9 @@ namespace WeddingRun
         }
 
         bool webAudioAllowed = !Platform.IsWebGL;
-        bool introPlaying, musicAfterIntro;
+        // True from the start: the web page can ask for music (WebStartBGM) before Start() has run and the logo has begun.
+        bool introPlaying = true;
+        bool musicAfterIntro = !Platform.IsWebGL;
 
         // debug hooks for AutoShot
         public void DebugJumpTo(float d) { distance = d; }
