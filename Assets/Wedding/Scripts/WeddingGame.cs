@@ -167,7 +167,7 @@ namespace WeddingRun
             // No game music while the logo intro is on screen: only the logo's own sound is heard.
             // The title is shown as the logo starts fading; the music waits until the logo has gone.
             if (GetComponent<AutoShot>() != null) { ui.ShowTitle(); EndIntro(); }
-            else IntroSplash.Play(ui.ShowTitle, EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed);
+            else IntroSplash.Play(ui.ShowTitle, EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed, () => webShown);
             FitCamera();
         }
 
@@ -374,6 +374,8 @@ namespace WeddingRun
 
         void Update()
         {
+            // Hidden by the web page (not started yet, or the phone is held upright): play never runs on behind the page.
+            if (!webShown && state == State.Playing) Pause();
             FitCamera();
             float dt = Time.deltaTime;
 
@@ -1125,16 +1127,18 @@ namespace WeddingRun
         [UnityEngine.Scripting.Preserve]   // called from JavaScript via SendMessage
         public void WebStartBGM()
         {
+            webShown = true;
             webAudioAllowed = true;
             musicAfterIntro = true;
             if (introPlaying) return;   // EndIntro starts it
             PlayMusic(state == State.GameOver ? gameOverMusic : music, state != State.GameOver);
         }
 
-        /// <summary>Called by the wedding web page when the guest leaves full screen: stop music and pause.</summary>
+        /// <summary>Called by the wedding web page when the guest leaves full screen or holds the phone upright: stop music and pause.</summary>
         [UnityEngine.Scripting.Preserve]
         public void WebStopBGM()
         {
+            webShown = false;
             musicSource.Stop();
             musicAfterIntro = false;
             if (state == State.Playing) Pause();
@@ -1148,7 +1152,13 @@ namespace WeddingRun
             if (lang != Loc.Current) SetLanguage(lang);
         }
 
+        /// <summary>Called by the page template when the game is opened on its own, not inside the wedding web page.</summary>
+        [UnityEngine.Scripting.Preserve]
+        public void WebStandalone() => webShown = true;
+
         bool webAudioAllowed = !Platform.IsWebGL;
+        // On the web the game is shown only once the guest starts it in landscape (WebStartBGM); until then the logo waits.
+        bool webShown = !Platform.IsWebGL;
         // True from the start: the web page can ask for music (WebStartBGM) before Start() has run and the logo has begun.
         bool introPlaying = true;
         bool musicAfterIntro = !Platform.IsWebGL;

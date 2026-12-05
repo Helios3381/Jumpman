@@ -83,6 +83,8 @@
           if (pendingBgm === "start") window.callUnityStartBGM();
           if (pendingBgm === "stop") window.callUnityStopBGM();
           if (pendingLang) window.callUnitySetLanguage(pendingLang);
+          // Opened on its own (not in the wedding page's iframe): nobody will call callUnityStartBGM, so show the game right away.
+          if (window.parent === window) instance.SendMessage("WeddingGame", "WebStandalone");
         }).catch(function (message) {
           var e = document.getElementById("error"); e.style.display = "block"; e.textContent = message;
         });

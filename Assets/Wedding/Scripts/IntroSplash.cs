@@ -60,7 +60,8 @@ namespace WeddingRun
         Image line;
         Action done, gone;
         AudioClip sound;
-        Func<bool> canSound;
+        Func<bool> canSound, canRun;
+        bool held;
         AudioSource voice;
         float time;
         bool skipped, finished;
@@ -69,14 +70,16 @@ namespace WeddingRun
         /// Builds the intro on its own overlay canvas; <paramref name="onFinished"/> runs when it starts fading out,
         /// <paramref name="onGone"/> once it has faded out completely (its sound has ended too).
         /// <paramref name="sound"/> plays with the timeline when <paramref name="canSound"/> allows it (sound effects on, web audio unlocked).
+        /// While <paramref name="canRun"/> is false (the web page has not shown the game yet, or the phone is upright) the intro waits, sound paused.
         /// </summary>
-        public static IntroSplash Play(Action onFinished, Action onGone = null, AudioClip sound = null, Func<bool> canSound = null)
+        public static IntroSplash Play(Action onFinished, Action onGone = null, AudioClip sound = null, Func<bool> canSound = null, Func<bool> canRun = null)
         {
             var intro = new GameObject("IntroSplash", typeof(RectTransform)).AddComponent<IntroSplash>();
             intro.done = onFinished;
             intro.gone = onGone;
             intro.sound = sound;
             intro.canSound = canSound;
+            intro.canRun = canRun;
             intro.Build();
             return intro;
         }
@@ -160,6 +163,12 @@ namespace WeddingRun
         {
             // The scene's scripts already run while Unity's own splash is drawn on top, so hold the timeline until it is gone.
             if (!UnityEngine.Rendering.SplashScreen.isFinished) return;
+            if (canRun != null && !canRun())
+            {
+                if (voice != null && voice.isPlaying) { voice.Pause(); held = true; }
+                return;
+            }
+            if (held) { held = false; voice.UnPause(); }
             if (Input.anyKeyDown && !Input.GetMouseButtonDown(0)) Skip();   // mouse/touch go through OnPointerDown
             StartSound();
             time += Mathf.Min(Time.unscaledDeltaTime, MaxStep);
