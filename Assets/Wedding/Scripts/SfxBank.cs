@@ -7,7 +7,7 @@ namespace WeddingRun
     {
         const int Rate = 44100;
 
-        public static AudioClip Applause, Bump, Slide, Join, Coin, Chime, Bad, Shield, ShieldBreak, Click, Hover, Beep, Go, Whoosh, Fanfare;
+        public static AudioClip Applause, Bump, Slide, Join, Coin, Chime, Bad, Shield, ShieldBreak, Click, Hover, Beep, Go, Whoosh, Fanfare, Logo;
 
         public static void Build()
         {
@@ -26,6 +26,7 @@ namespace WeddingRun
             Slide = Noise("slide", 0.3f, 0.14f);
             Join = Notes("join", new[] { 784f, 988f, 1175f, 1568f, 1976f }, 0.08f, 0.6f, 0.4f, Wave.Bell);
             Fanfare = Notes("fanfare", new[] { 523.3f, 659.3f, 784f, 1046.5f, 784f, 1046.5f }, 0.11f, 0.6f, 0.4f, Wave.Triangle);
+            Logo = LogoSting("logo", 0.8f);
         }
 
         enum Wave { Sine, Square, Triangle, Bell }
@@ -124,6 +125,99 @@ namespace WeddingRun
             var clip = AudioClip.Create(name, n, 1, Rate, false);
             clip.SetData(data, 0);
             return clip;
+        }
+
+        // ------------------------------------------------------------------ logo sting
+
+        /// <summary>Clip length; matches the IntroSplash timeline (fade-out ends at 2.7 s) so the sound ends with the picture.</summary>
+        public const float LogoLength = 2.7f;
+
+        /// <summary>
+        /// Sound for the Helios Studios logo intro, timed to IntroSplash (t = 0 is the start of its timeline).
+        /// In D major to suit the gold sun: an airy swell while the emblem flies in, a warm bloom as the sun lands,
+        /// a rising harp run while the rays turn into place, glints with the light sweep, then a soft pad that fades with the logo.
+        /// Kept above 140 Hz so it still sounds full on phone speakers.
+        /// </summary>
+        static AudioClip LogoSting(string name, float volume)
+        {
+            const float D4 = 293.66f, Fs4 = 369.99f, A4 = 440f, D5 = 587.33f;
+            float[] harp = { D5, 739.99f, 880f, 1174.66f, 1479.98f, 1760f };
+            float[] glints = { 2349.32f, 1760f, 2959.96f, 2349.32f };
+            float[] pad = { D4, Fs4, A4, D5 };
+
+            int n = Mathf.CeilToInt(LogoLength * Rate);
+            var data = new float[n];
+            var rnd = new System.Random(5);
+            float swellLp = 0, airLp = 0, airPrev = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float v = 0;
+
+                // Swell: noise that opens up and grows until the emblem lands (~0.6 s), then dies away
+                float rise = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.02f, 0.6f, t));
+                float swellEnv = t < 0.6f ? rise : Mathf.Exp(-(t - 0.6f) / 0.12f);
+                float w = (float)rnd.NextDouble() * 2 - 1;
+                swellLp += (w - swellLp) * Mathf.Lerp(0.01f, 0.2f, rise);
+                v += swellLp * swellEnv * 0.9f;
+
+                // Bloom: the sun lands; a soft bell on D4 over a low D3
+                v += Hit(t, 0.58f, 0.7f) * (Osc(Wave.Bell, Tau * D4 * (t - 0.58f)) * 0.32f + Mathf.Sin(Tau * 146.83f * (t - 0.58f)) * 0.22f);
+
+                // Harp run up the D major chord while the rays turn
+                for (int k = 0; k < harp.Length; k++)
+                {
+                    float at = 0.56f + k * 0.07f;
+                    float ph = Tau * harp[k] * (t - at);
+                    v += Hit(t, at, 0.4f) * (Mathf.Sin(ph) + Mathf.Sin(ph * 2f) * 0.25f) * (0.12f + k * 0.012f);
+                }
+
+                // Glints with the light sweep across the wordmark
+                for (int k = 0; k < glints.Length; k++)
+                {
+                    float at = 1.02f + k * 0.13f;
+                    v += Hit(t, at, 0.3f) * Osc(Wave.Bell, Tau * glints[k] * (t - at)) * (0.09f - k * 0.012f);
+                }
+                // and a breath of high air under them
+                float air = Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 0.95f) / 0.8f));
+                airLp += (w - airLp) * 0.5f;
+                v += (airLp - airPrev) * air * 0.05f;
+                airPrev = airLp;
+
+                // Pad: two slightly detuned voices per note for warmth, in after the bloom and out with the logo fade (2.2-2.7 s)
+                float padEnv = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 1.2f, t)) * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(2.05f, LogoLength, t));
+                if (padEnv > 0)
+                {
+                    float vib = 1f + Mathf.Sin(Tau * 5f * t) * 0.002f;
+                    float sum = 0;
+                    foreach (float f in pad)
+                        sum += Mathf.Sin(Tau * f * 0.9975f * vib * t) + Mathf.Sin(Tau * f * 1.0025f * t);
+                    v += sum * padEnv * 0.045f;
+                }
+
+                data[i] = v;
+            }
+
+            // Even level whatever the mix above adds up to, and no click at the very end
+            float peak = 0;
+            foreach (float x in data) peak = Mathf.Max(peak, Mathf.Abs(x));
+            float gain = peak > 0 ? volume / peak : 0;
+            int tail = Rate / 100;
+            for (int i = 0; i < n; i++)
+                data[i] *= gain * Mathf.Min(1f, (n - 1 - i) / (float)tail);
+
+            var clip = AudioClip.Create(name, n, 1, Rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        const float Tau = 2 * Mathf.PI;
+
+        /// <summary>Struck-note envelope: 0 before <paramref name="at"/>, a 5 ms attack, then an exponential ring-out.</summary>
+        static float Hit(float t, float at, float decay)
+        {
+            float d = t - at;
+            return d < 0 ? 0 : Mathf.Min(1, d * 200f) * Mathf.Exp(-d * 3f / decay);
         }
     }
 }

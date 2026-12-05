@@ -164,11 +164,22 @@ namespace WeddingRun
         void Start()
         {
             // On the web page the music starts when the guest enters full screen (WebStartBGM).
-            if (webAudioAllowed) PlayMusic(music, true);
-            // The logo intro only covers the screen; music and the web page bridge keep working while it plays.
-            if (GetComponent<AutoShot>() != null) ui.ShowTitle();
-            else IntroSplash.Play(ui.ShowTitle);
+            // The title music waits for the logo intro so the logo's own sound is heard alone.
+            musicAfterIntro = webAudioAllowed;
+            if (GetComponent<AutoShot>() != null) EndIntro();
+            else
+            {
+                introPlaying = true;
+                IntroSplash.Play(EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed);
+            }
             FitCamera();
+        }
+
+        void EndIntro()
+        {
+            introPlaying = false;
+            ui.ShowTitle();
+            if (musicAfterIntro) PlayMusic(music, true);
         }
 
         async void LoadOnlineBest()
@@ -1120,6 +1131,8 @@ namespace WeddingRun
         public void WebStartBGM()
         {
             webAudioAllowed = true;
+            musicAfterIntro = true;
+            if (introPlaying) return;   // EndIntro starts it
             PlayMusic(state == State.GameOver ? gameOverMusic : music, state != State.GameOver);
         }
 
@@ -1128,6 +1141,7 @@ namespace WeddingRun
         public void WebStopBGM()
         {
             musicSource.Stop();
+            musicAfterIntro = false;
             if (state == State.Playing) Pause();
         }
 
@@ -1140,6 +1154,7 @@ namespace WeddingRun
         }
 
         bool webAudioAllowed = !Platform.IsWebGL;
+        bool introPlaying, musicAfterIntro;
 
         // debug hooks for AutoShot
         public void DebugJumpTo(float d) { distance = d; }

@@ -13,6 +13,7 @@ namespace WeddingRun
     /// lacquered navy tile with a gloss, a lit gold edge and a band of light that crosses it.
     /// Everything (background, logo, light sweeps) is drawn in code so the WebGL download gains no image or video.
     /// Tap, click or any key skips it.
+    /// Its sound (SfxBank.Logo) is timed to this timeline and fades out with the picture when skipped.
     /// </summary>
     public class IntroSplash : MonoBehaviour, IPointerDownHandler
     {
@@ -28,6 +29,10 @@ namespace WeddingRun
         const float FadeOutAt = 2.2f, FadeOutDur = 0.5f, SkipFadeDur = 0.3f;
         // The first frames after the WebGL loader finishes can take very long; clamping keeps them from skipping the animation.
         const float MaxStep = 1f / 30f;
+        // On the web, sound is allowed only once the guest taps start on the page. If that comes after the timeline has begun,
+        // the sound is left out rather than starting out of step with the picture.
+        const float LateSoundLimit = 0.1f;
+        const float SoundVolume = 0.9f;
 
         // Studio night colours, as behind the logo on the official site
         static readonly Color BgCenter = Stages.C("#1A2236");
@@ -54,14 +59,22 @@ namespace WeddingRun
         TextMeshProUGUI word, sub;
         Image line;
         Action done;
+        AudioClip sound;
+        Func<bool> canSound;
+        AudioSource voice;
         float time;
         bool skipped, finished;
 
-        /// <summary>Builds the intro on its own overlay canvas; <paramref name="onFinished"/> runs when it starts fading out.</summary>
-        public static IntroSplash Play(Action onFinished)
+        /// <summary>
+        /// Builds the intro on its own overlay canvas; <paramref name="onFinished"/> runs when it starts fading out.
+        /// <paramref name="sound"/> plays with the timeline when <paramref name="canSound"/> allows it (sound effects on, web audio unlocked).
+        /// </summary>
+        public static IntroSplash Play(Action onFinished, AudioClip sound = null, Func<bool> canSound = null)
         {
             var intro = new GameObject("IntroSplash", typeof(RectTransform)).AddComponent<IntroSplash>();
             intro.done = onFinished;
+            intro.sound = sound;
+            intro.canSound = canSound;
             intro.Build();
             return intro;
         }
@@ -146,11 +159,13 @@ namespace WeddingRun
             // The scene's scripts already run while Unity's own splash is drawn on top, so hold the timeline until it is gone.
             if (!UnityEngine.Rendering.SplashScreen.isFinished) return;
             if (Input.anyKeyDown && !Input.GetMouseButtonDown(0)) Skip();   // mouse/touch go through OnPointerDown
+            StartSound();
             time += Mathf.Min(Time.unscaledDeltaTime, MaxStep);
 
             if (skipped)
             {
                 group.alpha = Mathf.MoveTowards(group.alpha, 0, Mathf.Min(Time.unscaledDeltaTime, MaxStep) / SkipFadeDur);
+                if (voice != null) voice.volume = SoundVolume * group.alpha;
                 if (group.alpha <= 0) Destroy(gameObject);
                 return;
             }
@@ -158,6 +173,17 @@ namespace WeddingRun
             Apply(time);
             if (time >= FadeOutAt) Finish();
             if (time >= FadeOutAt + FadeOutDur) Destroy(gameObject);
+        }
+
+        void StartSound()
+        {
+            if (voice != null || sound == null || skipped || time > LateSoundLimit) return;
+            if (canSound != null && !canSound()) return;
+            voice = gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+            voice.clip = sound;
+            voice.volume = SoundVolume;
+            voice.Play();
         }
 
         static float Phase(float t, float start, float dur) => Mathf.Clamp01((t - start) / dur);
