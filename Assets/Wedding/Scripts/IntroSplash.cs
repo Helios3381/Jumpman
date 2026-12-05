@@ -58,7 +58,7 @@ namespace WeddingRun
         Image glow;
         TextMeshProUGUI word, sub;
         Image line;
-        Action done;
+        Action done, gone;
         AudioClip sound;
         Func<bool> canSound;
         AudioSource voice;
@@ -66,13 +66,15 @@ namespace WeddingRun
         bool skipped, finished;
 
         /// <summary>
-        /// Builds the intro on its own overlay canvas; <paramref name="onFinished"/> runs when it starts fading out.
+        /// Builds the intro on its own overlay canvas; <paramref name="onFinished"/> runs when it starts fading out,
+        /// <paramref name="onGone"/> once it has faded out completely (its sound has ended too).
         /// <paramref name="sound"/> plays with the timeline when <paramref name="canSound"/> allows it (sound effects on, web audio unlocked).
         /// </summary>
-        public static IntroSplash Play(Action onFinished, AudioClip sound = null, Func<bool> canSound = null)
+        public static IntroSplash Play(Action onFinished, Action onGone = null, AudioClip sound = null, Func<bool> canSound = null)
         {
             var intro = new GameObject("IntroSplash", typeof(RectTransform)).AddComponent<IntroSplash>();
             intro.done = onFinished;
+            intro.gone = onGone;
             intro.sound = sound;
             intro.canSound = canSound;
             intro.Build();
@@ -174,6 +176,8 @@ namespace WeddingRun
             if (time >= FadeOutAt) Finish();
             if (time >= FadeOutAt + FadeOutDur) Destroy(gameObject);
         }
+
+        void OnDestroy() => gone?.Invoke();
 
         void StartSound()
         {

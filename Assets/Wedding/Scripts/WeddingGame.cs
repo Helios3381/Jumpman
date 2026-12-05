@@ -164,13 +164,14 @@ namespace WeddingRun
         void Start()
         {
             // On the web page the music starts when the guest enters full screen (WebStartBGM).
-            // The title music waits for the logo intro so the logo's own sound is heard alone.
+            // No game music while the logo intro is on screen: only the logo's own sound is heard.
+            // The title is shown as the logo starts fading; the music waits until the logo has gone.
             musicAfterIntro = webAudioAllowed;
-            if (GetComponent<AutoShot>() != null) EndIntro();
+            if (GetComponent<AutoShot>() != null) { ui.ShowTitle(); EndIntro(); }
             else
             {
                 introPlaying = true;
-                IntroSplash.Play(EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed);
+                IntroSplash.Play(ui.ShowTitle, EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed);
             }
             FitCamera();
         }
@@ -178,7 +179,6 @@ namespace WeddingRun
         void EndIntro()
         {
             introPlaying = false;
-            ui.ShowTitle();
             if (musicAfterIntro) PlayMusic(music, true);
         }
 
@@ -298,7 +298,7 @@ namespace WeddingRun
 
         void PlayMusic(AudioClip clip, bool loop)
         {
-            if (clip == null) return;
+            if (clip == null || introPlaying) return;   // EndIntro starts the music after the logo
             if (!webAudioAllowed && state == State.Title) return;
             if (musicSource.clip == clip && musicSource.isPlaying) return;
             musicSource.clip = clip; musicSource.loop = loop; musicSource.Play();
