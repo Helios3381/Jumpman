@@ -26,6 +26,24 @@
       // Swipes belong to the game: never let the browser scroll / rubber-band the page.
       document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
 
+      // iOS suspends (or "interrupts") Web Audio while the page is in the background and does not resume it by itself,
+      // which leaves the game silent after coming back. Keep the AudioContexts Unity creates so they can be woken up again.
+      var audioCtxs = [];
+      ["AudioContext", "webkitAudioContext"].forEach(function (n) {
+        var C = window[n];
+        if (!C) return;
+        var Wrapped = function (opts) { var c = opts === undefined ? new C() : new C(opts); audioCtxs.push(c); return c; };
+        Wrapped.prototype = C.prototype;
+        window[n] = Wrapped;
+      });
+      function wakeAudio() {
+        audioCtxs.forEach(function (c) { if (c.state !== "running" && c.state !== "closed") c.resume().catch(function () { }); });
+      }
+      // Called by the wedding page when it comes back; iOS may only allow it on a tap, so every tap in the game tries again
+      window.callUnityWakeAudio = wakeAudio;
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) wakeAudio(); });
+      ["touchend", "pointerup", "keydown"].forEach(function (e) { document.addEventListener(e, wakeAudio, true); });
+
       var unityInstance = null;
       var pendingBgm = null;   // "start" / "stop" requested by the parent page before Unity finished loading
 
