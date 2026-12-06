@@ -149,6 +149,15 @@ namespace WeddingRun
             runner.Landed += () => env.Burst(new Vector3(CoupleRunner.GroomX, 0.1f, 0), new Color(1, 1, 1, 0.8f), 5, 0.4f);
             runner.state = CoupleRunner.State.Run;
 
+            // Promo recording only: "-couple Groom|Bride" replaces the names shown on screen
+            var cmd = System.Environment.GetCommandLineArgs();
+            int ci = System.Array.IndexOf(cmd, "-couple");
+            if (ci >= 0 && ci + 1 < cmd.Length && cmd[ci + 1].Split('|') is { Length: 2 } names)
+            {
+                groomName = names[0];
+                brideName = names[1];
+            }
+
             ui = gameObject.AddComponent<GameUI>();
             ui.Build(this);
             ApplyTitleLook();
@@ -157,8 +166,10 @@ namespace WeddingRun
             ui.SetBest(best);
             LoadOnlineBest();
 
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-autoshot") >= 0)
+            if (System.Array.IndexOf(cmd, "-autoshot") >= 0)
                 gameObject.AddComponent<AutoShot>();
+            else if (System.Array.IndexOf(cmd, "-autorec") >= 0)
+                gameObject.AddComponent<AutoRec>();
         }
 
         void Start()
@@ -166,7 +177,7 @@ namespace WeddingRun
             // On the web page the music starts when the guest enters full screen (WebStartBGM).
             // No game music while the logo intro is on screen: only the logo's own sound is heard.
             // The title is shown as the logo starts fading; the music waits until the logo has gone.
-            if (GetComponent<AutoShot>() != null) { ui.ShowTitle(); EndIntro(); }
+            if (GetComponent<AutoShot>() != null || GetComponent<AutoRec>() != null) { ui.ShowTitle(); EndIntro(); }
             else IntroSplash.Play(ui.ShowTitle, EndIntro, SfxBank.Logo, () => SfxOn && webAudioAllowed, () => webShown);
             FitCamera();
         }
@@ -1173,5 +1184,6 @@ namespace WeddingRun
         public bool IsGameOver => state == State.GameOver;
         public void DebugKill() { if (state == State.Playing) Die(ItemDef.Get(ModelId.LiquorJar)); }
         public GameUI UI => ui;
+        public bool IsPlaying => state == State.Playing;   // AutoRec waits for the countdown to finish
     }
 }

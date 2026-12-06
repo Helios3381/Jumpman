@@ -130,6 +130,15 @@ namespace WeddingRun.EditorTools
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
         }
 
+        /// <summary>Batch: release macOS player (no development watermark) used to record promo footage with -autorec.</summary>
+        public static void BuildMacRec()
+        {
+            CreateScene();
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Builds/MacRec/WeddingRun.app", BuildTarget.StandaloneOSX, BuildOptions.None);
+            Debug.Log("[WeddingRun] Mac rec build: " + report.summary.result + " errors=" + report.summary.totalErrors);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
         /// <summary>Batch: WebGL build for the wedding website.</summary>
         [MenuItem("Tools/Wedding Run/Build WebGL")]
         public static void BuildWebGL()
