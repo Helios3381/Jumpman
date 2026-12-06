@@ -27,8 +27,9 @@ namespace WeddingRun
         const float SubIn = 0.8f, SubDur = 0.5f;
         const float SweepIn = 1.05f, SweepDur = 0.75f;
         const float FadeOutAt = 2.2f, FadeOutDur = 0.5f, SkipFadeDur = 0.3f;
-        // The first frames after the WebGL loader finishes can take very long; clamping keeps them from skipping the animation.
-        const float MaxStep = 1f / 30f;
+        // The first frames after the WebGL loader finishes can take seconds; clamping keeps them from skipping the animation.
+        // Kept loose so ordinary slow frames (a phone just turned sideways) still follow real time and stay in step with the sound.
+        const float MaxStep = 0.1f;
         // On the web, sound is allowed only once the guest taps start on the page. If that comes after the timeline has begun,
         // the sound is left out rather than starting out of step with the picture.
         const float LateSoundLimit = 0.1f;
