@@ -393,7 +393,7 @@ const ringbox = () => {
     { name: 'cushion', s: S.join(.012, S.brick([-.052, .012, .005], [.050, .030, .092], .022), S.brick([.052, .012, .005], [.050, .030, .092], .022)), mat: 'silk', amount: .4, color: '#FFF8F1', h: .0125, open: .6 }, { name: 'lining', s: S.put(S.brick([0, .040, -.112], [.099, .028, .089], .020), hinge, S.turn(68, 0, 0)), mat: 'silk', amount: .5, color: '#FFF1EA', h: .0135, open: .6 },
     { name: 'ring', mesh: hoop(c, [0, 0, 1], .076, .0145, 28, 8), mat: 'gold', color: '#F4C968', open: .6 }, { name: 'seat', s: S.egg([0, .198, .005], [.028, .015, .024]), mat: 'gold', color: '#F4C968', h: .0075, open: .6 }, { name: 'prongs', s: S.join(.002, ...[45, 135, 225, 315].map(a => S.tube([[cos(a * D) * .014, .198, .005 + sin(a * D) * .014, .007], [cos(a * D) * .046, .240, .005 + sin(a * D) * .046, .0062]]))), mat: 'gold', color: '#F7D98F', h: .0065, open: .8 }];
 };
-const jewel = () => [{ name: 'gem', mesh: brilliant(.105, { at: [0, -.035, 0] }), mat: 'plain', amount: 1, color: (x, y, z, n, u) => S.mix(sparkle(x, y, z, n, u), [1, 1, 1], .35), open: 1 }];
+const jewel = () => [{ name: 'gem', mesh: brilliant(.132, { at: [0, -.030, 0] }), mat: 'plain', amount: 1, color: (x, y, z, n, u) => S.mix(sparkle(x, y, z, n, u), S.hex('#BDF3FF'), .62), open: 1 }];
 const cup = () => teacup();
 const teatray = () => lacquer(.205, .75);
 const star = () => [{ name: 'star', s: starShape(.115, .055, .022), mat: 'plain', amount: .8, color: (x, y) => mixHex('#F5AE1E', '#FFE46B', (y + .1) / .2), h: .0105, open: 1 }];

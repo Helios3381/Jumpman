@@ -176,20 +176,20 @@ namespace WeddingRun
             Figure.Prop(ringBox, "ringbox");
             // a big diamond that catches the light: bright facets and twinkling star glints
             ringGem = ModelFactory.Node(ringBox, "Diamond", new Vector3(0, 0.35f, 0));
-            Figure.Prop(ringGem, "gem");
+            Figure.Prop(ringGem, "gem", default, new Color(0.98f, 1.5f, 1.72f));
             // light around the stone and a flash on it, so that it sparkles in the dark harbour as well
-            SoftLight.Halo(ringBox, new Color(0.80f, 0.93f, 1f, 0.55f), new Vector3(0, 0.36f, 0.06f), 0.95f, 0.95f);
-            ringShine = ModelFactory.Node(ringBox, "Shine", new Vector3(0, 0.37f, -0.13f));
-            SoftLight.Halo(ringShine, new Color(1f, 1f, 1f, 0.85f), Vector3.zero, 0.26f, 0.26f);
-            SoftLight.Twinkle(ringShine, Color.white, new Vector3(0, 0, -0.01f), 0.62f, 0.05f);
+            SoftLight.Halo(ringBox, new Color(0.80f, 0.93f, 1f, 0.42f), new Vector3(0, 0.36f, 0.16f), 0.80f, 0.80f);
+            ringShine = ModelFactory.Node(ringBox, "Shine", new Vector3(-0.055f, 0.405f, -0.15f));
+            SoftLight.Halo(ringShine, new Color(1f, 1f, 1f, 0.7f), Vector3.zero, 0.10f, 0.10f);
+            SoftLight.Twinkle(ringShine, Color.white, new Vector3(0, 0, -0.01f), 0.24f, 0.022f);
             Vector3[] glintAt = { new Vector3(-0.19f, 0.52f, -0.1f), new Vector3(0.17f, 0.47f, -0.1f), new Vector3(0.03f, 0.62f, -0.1f), new Vector3(-0.13f, 0.27f, -0.1f), new Vector3(0.2f, 0.3f, -0.1f), new Vector3(-0.24f, 0.4f, -0.1f) };
             ringGlints = new Transform[glintAt.Length];
             for (int i = 0; i < glintAt.Length; i++)
             {
                 var g = ModelFactory.Node(ringBox, "Glint", glintAt[i]);
-                SoftLight.Halo(g, new Color(1f, 0.93f, 0.72f, 0.6f), Vector3.zero, 0.30f, 0.30f);
-                SoftLight.Twinkle(g, new Color(1f, 0.95f, 0.72f), new Vector3(0, 0, -0.005f), 0.24f, 0.10f, 45);
-                SoftLight.Twinkle(g, Color.white, new Vector3(0, 0, -0.01f), 0.46f, 0.085f);
+                SoftLight.Halo(g, new Color(1f, 0.93f, 0.72f, 0.5f), Vector3.zero, 0.17f, 0.17f);
+                SoftLight.Twinkle(g, new Color(1f, 0.95f, 0.72f), new Vector3(0, 0, -0.005f), 0.13f, 0.055f, 45);
+                SoftLight.Twinkle(g, Color.white, new Vector3(0, 0, -0.01f), 0.26f, 0.048f);
                 ringGlints[i] = g;
             }
             ringBox.gameObject.SetActive(false);
@@ -403,9 +403,9 @@ namespace WeddingRun
                 bool showRing = proposeTimer > 0.8f && proposeTimer < 3.0f;
                 if (ringBox.gameObject.activeSelf != showRing) ringBox.gameObject.SetActive(showRing);
                 float pop = Mathf.Clamp01((proposeTimer - 0.8f) * 4f);
-                ringBox.localPosition = groomHolder.InverseTransformPoint((Palm(groom.elbowL) + Palm(groom.elbowR)) / 2) + new Vector3(-0.17f, 0.12f, 0);
+                ringBox.localPosition = groomHolder.InverseTransformPoint((Palm(groom.elbowL) + Palm(groom.elbowR)) / 2) + new Vector3(-0.21f, 0.155f, 0);
                 ringBox.localRotation = Quaternion.Euler(0, -20, 0);
-                ringBox.localScale = Vector3.one * UIKit.EaseOutBack(pop) * 1.25f;
+                ringBox.localScale = Vector3.one * UIKit.EaseOutBack(pop) * 1.7f;     // large, so that the ring can be read from far away
                 if (showRing)
                 {
                     float tw = Time.time;

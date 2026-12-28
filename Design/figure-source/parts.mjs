@@ -12,7 +12,7 @@ export const BIND = { sideL: [AWAY, 0, 0], sideR: [-AWAY, 0, 0] }, REST = { side
 export const LOWER = (B.CHIN - .010) * .80;
 export const HIS = { hip: 0.72, leg: 0.098, knee: 0.335, waist: 0.74, shoulder: 1.132, wide: 0.166, elbow: 0.185, head: 1.270 - LOWER };
 export const HERS = { hip: 0.68, leg: 0.084, knee: 0.32, waist: 0.80, shoulder: 1.050, wide: 0.130, elbow: 0.17, head: 1.165 - LOWER };
-export const SKIN_M = '#F2C6A6', SKIN_W = '#FAD9C6', HAIR_M = '#2B2529', HAIR_W = '#2D2427';
+export const SKIN_M = '#F2C6A6', SKIN_W = '#FAD9C6', HAIR_M = '#463229', HAIR_W = '#523A30';
 
 // ------------------------------------------------------------------ which bone carries what
 export const near = (dim, e) => [0, dim.shoulder, e * dim.wide];

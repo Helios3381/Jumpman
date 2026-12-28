@@ -10,7 +10,7 @@ import { sweep, together, mirrored, onto, patch, ahead, sheet } from './sweep.mj
 import { HIS, HERS, BIND, REST, SKIN_M, SKIN_W, HAIR_M, HAIR_W, D, hang, armPoint, armDir, armTurn, raise, lift, head, strands, hairOf, hoop, cordOf, arms, sleeve, sneakers } from './parts.mjs';
 const { sin, cos, sqrt, min, max, abs, PI, atan2 } = Math;
 
-// ------------------------------------------------------------------ groom, everyday clothes: charcoal tee, blue jeans with a turn-up, sling bag, watch
+// ------------------------------------------------------------------ groom, everyday clothes: sky blue tee, blue jeans with a turn-up, watch
 function hisCasual() {
   const dim = HIS, sk = B.skull({ k: 1.0 }), p = [], add = q => (p.push(q), q);
   add(head(dim, sk, SKIN_M, B.ear(sk)));
@@ -18,8 +18,8 @@ function hisCasual() {
   add({ name: 'neck', s: S.tube([[0, 1.15, 0, .070], [0, 1.31, 0, .070]]), mat: 'skin', color: SKIN_M, h: 0.014, open: .62, hold: hang.torso, under: ['head', 'tee'] });
   // the tee: wide and soft
   const body = S.loft([[0.650, .170, .222, 0, .22], [0.71, .175, .227, 0, .22], [0.85, .176, .223, 0, .2], [1.00, .172, .214, 0, .16], [1.10, .160, .198, 0, .1], [1.175, .128, .163, 0, 0], [1.225, .092, .106, 0, 0], [1.255, .078, .083, 0, 0]], { round: 0.022, fold: (a, y) => 0.004 * sin(a * 4 + y * 11) * S.smooth(1.0, 0.68, y), pad: .01 });
-  const sl = [-1, 1].map(e => sleeve(dim, e, [[-0.050, .058], [0.03, .076], [0.24, .092]], 0.180, 0.066)), tee = S.join(0.045, body, ...sl), charcoal = '#5F595E', trim = '#524C52';
-  add({ name: 'tee', s: tee, mat: 'cloth', color: charcoal, h: 0.012, err: 0.0009, hold: hang.sleeved(dim, body, sl, [dim.hip + .06, dim.hip - .10, .6]) });
+  const sl = [-1, 1].map(e => sleeve(dim, e, [[-0.050, .058], [0.03, .076], [0.24, .092]], 0.180, 0.066)), tee = S.join(0.045, body, ...sl), blue = '#7FB8F0', trim = '#6AA6E2';
+  add({ name: 'tee', s: tee, mat: 'cloth', color: blue, h: 0.012, err: 0.0009, hold: hang.sleeved(dim, body, sl, [dim.hip + .06, dim.hip - .10, .6]) });
   add({ name: 'collar', mesh: hoop([0.002, 1.250, 0], [0.12, 1, 0], .0815, .0150, 22), mat: 'cloth', color: trim, open: .2, hold: hang.torso });
   // straight blue jeans down to the shoes, turned up once so that the pale inside of the denim shows
   const denim = { mat: 'denim', color: '#54709A' }, hem = .078, leg = e => S.tube([[0, dim.hip - .05, e * .094, .097], [.002, dim.hip - dim.knee, e * .101, .078], [-.002, 0, e * .102, .0725]], 8);
@@ -28,13 +28,6 @@ function hisCasual() {
   for (const e of [-1, 1]) add({ name: 'turnup' + (e < 0 ? 'L' : 'R'), s: S.wear(leg(e), -.010, .0125, S.both(S.above(hem - .006), S.below(hem + .050)), .009), mat: 'denim', color: '#A9BCD6', h: 0.0080, err: .0008, hold: hang.foot, under: ['jeans'], deep: .004, uv: (x, y, z) => [(atan2(-(z - e * .102), x) / (2 * PI) + .5) * 9, y / .12], period: 9 });
   p.push(...sneakers(dim, [0, 0, .1], 0.275, 0.080, 0.114, '#FBF8F4', '#E3DACE', ['jeans', 'turnup*']));
   p.push(...arms(dim, SKIN_M, { r: [0.055, 0.052, 0.047], reach: 0.335, k: 1.10, from: .01, top: .038 }));
-  // sling bag: from the far shoulder to the hip on the camera side
-  const a = [0, 1.215, 0.100], b = [0, 0.800, -0.225], n = S.norm([0, b[2] - a[2], a[1] - b[1]]), dark = '#2B2930';
-  const loop = []; for (let i = 0; i <= 24; i++) { const w = i / 24 * 2 * PI + .1, f = (1 + cos(w)) / 2, y = b[1] + (a[1] - b[1]) * f, z = b[2] + (a[2] - b[2]) * f; loop.push([sin(w) * .2, y, z]); }
-  add({ name: 'strap', mesh: sweep(loop.slice(0, 24).map(q => { const c = [0, 1.0, -.055], d = S.norm(S.sub(q, c)), r = S.leave(tee, c, d, .8) + .004; return [...S.add(c, S.mul(d, r)), .029, .0065]; }), q => S.slope(tee.f, q[0], q[1], q[2], .01), { n: 40, around: 6, box: .6, closed: true }), mat: 'cloth', color: dark, open: .3, hold: hang.torso });
-  const R = S.turn(0, 56, 8), at = [0.158, 0.772, -0.186];
-  add({ name: 'bag', s: S.join(0.010, S.put(S.brick([0, 0, 0], [0.080, 0.096, 0.050], 0.034), at, R), S.put(S.brick([0.004, -0.030, -0.046], [0.060, 0.052, 0.024], 0.019), at, R)), mat: 'leather', amount: 0.2, color: dark, h: 0.010, hold: hang.torso, under: ['tee'], deep: .01 });
-  add({ name: 'zip', s: S.join(0, S.put(S.tube([[-0.058, .060, -.044, .0058], [0, .070, -.047, .0058], [0.058, .060, -.044, .0058]], 8), at, R), S.put(S.tube([[-0.038, .014, -.068, .005], [0.046, .014, -.068, .005]]), at, R)), mat: 'plain', amount: .6, color: '#7B7882', h: 0.0065, hold: hang.torso, under: ['bag'], deep: .002 });
   const fore = S.tube([[...armPoint(dim, -1, 0.1), .0535], [...armPoint(dim, -1, 0.335), .047]]), w = 0.290, wp = armPoint(dim, -1, w);
   add({ name: 'watch', s: S.join(0.004, S.wear(fore, -0.006, 0.017, S.slab(wp, armDir(-1), 0.018), 0.006), S.put(S.brick([0, 0, -0.055], [0.027, 0.030, 0.013], 0.009), wp, armTurn(-1))), mat: 'leather', amount: 0.45, color: '#26252B', h: 0.009, hold: hang.arm(dim, -1), under: ['armL'], deep: .002 });
   add({ name: 'screen', s: S.put(S.brick([0, 0, -0.0675], [0.018, 0.021, 0.0045], 0.004), wp, armTurn(-1)), mat: 'plain', amount: .8, color: '#86AECE', h: 0.006, hold: hang.arm(dim, -1) });
@@ -62,7 +55,7 @@ function earrings(dim, h, tone, heart, r = 0.056) {
   return p;
 }
 
-// everyday clothes: yellow T-shirt, pink skirt, canvas bag
+// everyday clothes: yellow T-shirt, pink skirt
 function herCasual() {
   const dim = HERS, h = herHead(dim, { fringe: true }), p = [...h.p, ...pony(dim, h, '#FACBD8'), ...earrings(dim, h, '#FDDAE1', '#FFF8F0')], add = q => (p.push(q), q);
   add({ name: 'neck', s: S.tube([[0, 1.06, 0, .054], [0, 1.21, 0, .054]]), mat: 'skin', color: SKIN_W, h: 0.013, open: .62, hold: hang.torso, under: ['head', 'tee'] });
@@ -86,9 +79,6 @@ function herCasual() {
   }
   p.push(...sneakers(dim, [0.004, 0, .087], 0.222, 0.065, 0.092, '#FCF9F5', '#EAD9C0', ['sock*']));
   p.push(...arms(dim, SKIN_W, { r: [0.042, 0.040, 0.036], reach: 0.308, k: 0.95, from: .01, top: .030 }));
-  const T = S.turn(-6, 8, 2), at = [-0.050, 0.630, 0.272];
-  add({ name: 'tote', s: S.join(0.03, S.put(S.brick([0, 0, 0], [0.122, 0.140, 0.030], 0.028), at, T), S.put(S.egg([0, -0.045, 0.006], [0.095, 0.085, 0.046]), at, T)), mat: 'cloth', color: '#F4EAD6', h: 0.012, hold: hang.torso });
-  add({ name: 'handle', mesh: together(...[-1, 1].map(k => sweep([[-0.050 + k * .066, .752, .268, .014, .005], [-0.026 + k * .046, .87, .258, .014, .005], [k * .024, 1.00, .226, .015, .005], [k * .016, 1.085, .170, .015, .005], [k * .010, 1.128, .110, .015, .005], [k * .008, 1.12, .07, .015, .005]], () => [0, 0.35, 1], { n: 12, around: 6, box: .5 }))), mat: 'cloth', color: '#E9DCC2', open: .3, hold: hang.torso });
   return { sk: skeleton(B.bones({ ...dim, tail: h.tail })), bind: BIND, rest: REST, face: 4, pieces: p };
 }
 
