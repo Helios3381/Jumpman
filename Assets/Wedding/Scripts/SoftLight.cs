@@ -122,6 +122,20 @@ namespace WeddingRun
         public static void Pool(Transform parent, Color c, Vector3 pos, float width, float depth)
             => Add(parent, Quad(c), pos, new Vector3(width, depth, 1), new Vector3(90, 0, 0));
 
+        /// <summary>A twinkle: four long rays that taper off, bright at any hour. <paramref name="size"/> = from tip to tip, <paramref name="waist"/> = how broad it is where the rays meet.</summary>
+        public static void Twinkle(Transform parent, Color c, Vector3 pos, float size, float waist = 0.075f, float turn = 0)
+        {
+            var v = new List<Vector3> { Vector3.zero }; var uv = new List<Vector2> { Vector2.one * 0.5f }; var tri = new List<int>();
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI / 4, r = i % 2 == 0 ? 0.5f : waist, fade = i % 2 == 0 ? 0.36f : 0.12f;      // the texture is weaker the further from its middle
+                v.Add(new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r)); uv.Add(new Vector2(0.5f + Mathf.Cos(a) * fade, 0.5f + Mathf.Sin(a) * fade));
+                tri.Add(0); tri.Add((i + 1) % 8 + 1); tri.Add(i + 1);
+            }
+            Color k = Vertex(c, 1); var col = new List<Color>(); foreach (var _ in v) col.Add(k);
+            Add(parent, Build("Twinkle", v, col, uv, tri), pos, new Vector3(size, size, 1), new Vector3(0, 0, turn));
+        }
+
         /// <summary>Faint cone of light hanging from <paramref name="pos"/>.</summary>
         public static void Cone(Transform parent, Color c, Vector3 pos, float bottomWidth, float height)
         {

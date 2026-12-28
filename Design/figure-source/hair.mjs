@@ -62,10 +62,11 @@ export function his(sk, neat) {
 
 // ------------------------------------------------------------------ bride: parted at the side, combed close to the head and gathered low at the back
 export const KNOT = { yaw: 150, pitch: -22 };
-export function gathered(sk, { wisps = 1, knot = null } = {}) {
+export function gathered(sk, { wisps = 1, knot = null, fringe = false } = {}) {
   const [kY, kP] = knot ?? [KNOT.yaw, KNOT.pitch], L = (...p) => B.lock(sk, p), list = [], c = combing(sk, kY, kP), P = -25;
   const line = B.hairline([[0, 37], [14, 34.5], [28, 27.5], [42, 17], [54, 4.5], [64, -5.5], [74, -13], [82, -14], [91, -7], [101, -9], [111, -20], [128, -31], [152, -40], [180, -41]],
     [[0, 37], [14, 40], [26, 40.5], [36, 32], [46, 16], [55, 2.5], [64, -7.5], [73, -14], [82, -15], [92, -7], [103, -10], [114, -22], [132, -34], [180, -41]]);
+  if (fringe) return fringed(sk, L, c, [kY, kP]);
   const cap = B.cap(sk, line, (yaw, p, x, y, z) => {
     const t = c.near(x, y, z);
     return 0.022 + 0.036 * S.smooth(-16, 66, p) - 0.0050 * (1 - strands(c.psi(x, y, z), 13, 2)) * S.smooth(0.97, 0.80, abs(t));
@@ -80,6 +81,21 @@ export function gathered(sk, { wisps = 1, knot = null } = {}) {
     W([60, 16, .020, .024, .012], [66, 0, .024, .026, .012], [69, -16, .019, .022, .010], [67, -31, .016, .0155, .008], [60, -44, .016, .0085, .006], [51, -53, .017, .003, .003]),
     W([-60, 16, .020, .022, .012], [-66, 0, .024, .024, .012], [-69, -16, .019, .020, .010], [-67, -30, .016, .014, .008], [-61, -42, .016, .0078, .006], [-53, -50, .017, .003, .003])];
   return { skull: sk.s, s: hair, wisps: fine.length ? together(...fine) : null, flow: stream(sk, [P, 64], [kY, kP], [0, -0.6, 0]), at: lift => sk.on(kY, kP, lift) };
+}
+/** directions that never oppose each other, one passing into the other */
+const into = (a, b, k) => (x, y, z) => { const w = k(x, y, z), p = S.norm(a(x, y, z)), q = S.norm(b(x, y, z)); return p.map((v, i) => v * w + q[i] * (1 - w)); };
+/** a short, light straight fringe that ends above the brows and leaves the face free; behind it the hair is gathered as before */
+function fringed(sk, L, back, [kY, kP]) {
+  const E = 12.5, crown = [-6, 66], front = combing(sk, ...crown, true);
+  const near = [[0, E], [16, E - .2], [30, E - 1], [42, E - 2.8], [51, E - 6.5], [58, E - 12], [66, -7], [74, -12], [82, -13.5], [91, -7], [101, -9], [111, -20], [128, -31], [152, -40], [180, -41]];
+  const line = B.hairline(near), cap = B.cap(sk, line, (yaw, p, x, y, z) => {
+    const w = S.smooth(-.04, .10, x), a = 1 - strands(front.psi(x, y, z), 17, 1.2), b = 1 - strands(back.psi(x, y, z), 13, 2);
+    return .022 + .034 * S.smooth(-16, 66, p) - S.lerp(.0050 * b * S.smooth(.97, .80, abs(back.near(x, y, z))), .0050 * a * S.smooth(.97, .72, front.near(x, y, z)), w);
+  }, .016);
+  // broad flat locks give the fringe its body, thin towards the edge
+  const list = []; for (const e of [1, -1]) for (const a of [9, 27, 43]) list.push(L([e * a * .5, 60, .008, .036, .016], [e * a * .8, 46, .024, .066, .022], [e * a * .97, 31, .029, .066, .022], [e * a * 1.01, E + 13, .026, .062, .019], [e * a * 1.01, E + 7 - a * .05, .022, .054, .014]));
+  const s = S.join(.026, cap, ...list);
+  return { skull: sk.s, s, wisps: null, flow: into(stream(sk, crown, null, [0, -1.5, 0]), back.flow, (x, y, z) => S.smooth(-.08, .10, x)), at: lift => sk.on(kY, kP, lift) };
 }
 /** a low ponytail; at = the knot (space of the body) */
 export function tail(at, k = 1) {

@@ -42,8 +42,8 @@ function hisCasual() {
 }
 
 // ------------------------------------------------------------------ bride
-function herHead(dim, { wisps = 1, knot: spot = null } = {}) {
-  const sk = B.skull({ wide: 0.985, k: 0.965 }), style = H.gathered(sk, { wisps, knot: spot }), p = [];
+function herHead(dim, { wisps = 1, knot: spot = null, fringe = false } = {}) {
+  const sk = B.skull({ wide: 0.985, k: 0.965 }), style = H.gathered(sk, { wisps, knot: spot, fringe }), p = [];
   p.push(head(dim, sk, SKIN_W, B.ear(sk, .262, .84)), hairOf(dim, style, HAIR_W));
   if (style.wisps) p.push({ ...strands('wisps', null, HAIR_W, () => [0, 1, 0], { open: .4 }), mesh: raise(style.wisps, dim.head) });
   const knot = S.add(style.at(0.022), [0, dim.head, 0]);
@@ -64,7 +64,7 @@ function earrings(dim, h, tone, heart, r = 0.056) {
 
 // everyday clothes: yellow T-shirt, pink skirt, canvas bag
 function herCasual() {
-  const dim = HERS, h = herHead(dim), p = [...h.p, ...pony(dim, h, '#FACBD8'), ...earrings(dim, h, '#FDDAE1', '#FFF8F0')], add = q => (p.push(q), q);
+  const dim = HERS, h = herHead(dim, { fringe: true }), p = [...h.p, ...pony(dim, h, '#FACBD8'), ...earrings(dim, h, '#FDDAE1', '#FFF8F0')], add = q => (p.push(q), q);
   add({ name: 'neck', s: S.tube([[0, 1.06, 0, .054], [0, 1.21, 0, .054]]), mat: 'skin', color: SKIN_W, h: 0.013, open: .62, hold: hang.torso, under: ['head', 'tee'] });
   const body = S.loft([[0.730, .152, .184, 0, .06], [0.78, .142, .171, 0, .06], [0.86, .137, .163, 0, .05], [0.95, .144, .169, .004, .04], [1.03, .134, .159, .002, 0], [1.085, .106, .132, 0, 0], [1.125, .077, .091, 0, 0], [1.15, .063, .069, 0, 0]], { round: 0.012, fold: (a, y) => 0.0052 * sin(a * 7 + .8 * sin(a * 2 + 1)) * S.smooth(0.90, 0.735, y) + .0030 * sin(a * 3 + y * 26) * S.smooth(1.02, .90, y) * S.smooth(.74, .82, y), pad: .015 });
   const sl = [-1, 1].map(e => sleeve(dim, e, [[-0.040, .050], [0.03, .066], [0.18, .078]], 0.124, 0.052)), tee = S.join(0.038, body, ...sl);

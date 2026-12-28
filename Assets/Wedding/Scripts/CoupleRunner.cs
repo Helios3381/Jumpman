@@ -46,7 +46,7 @@ namespace WeddingRun
 
         float proposeTimer;
         bool accepted;
-        Transform ringBox, ringGem;
+        Transform ringBox, ringGem, ringShine;
         Transform[] ringGlints;
 
         /// <summary>Proposal at the Port of Nagoya: he kneels with a ring, she says yes, they hug.</summary>
@@ -177,12 +177,19 @@ namespace WeddingRun
             // a big diamond that catches the light: bright facets and twinkling star glints
             ringGem = ModelFactory.Node(ringBox, "Diamond", new Vector3(0, 0.35f, 0));
             Figure.Prop(ringGem, "gem");
+            // light around the stone and a flash on it, so that it sparkles in the dark harbour as well
+            SoftLight.Halo(ringBox, new Color(0.80f, 0.93f, 1f, 0.55f), new Vector3(0, 0.36f, 0.06f), 0.95f, 0.95f);
+            ringShine = ModelFactory.Node(ringBox, "Shine", new Vector3(0, 0.37f, -0.13f));
+            SoftLight.Halo(ringShine, new Color(1f, 1f, 1f, 0.85f), Vector3.zero, 0.26f, 0.26f);
+            SoftLight.Twinkle(ringShine, Color.white, new Vector3(0, 0, -0.01f), 0.62f, 0.05f);
             Vector3[] glintAt = { new Vector3(-0.19f, 0.52f, -0.1f), new Vector3(0.17f, 0.47f, -0.1f), new Vector3(0.03f, 0.62f, -0.1f), new Vector3(-0.13f, 0.27f, -0.1f), new Vector3(0.2f, 0.3f, -0.1f), new Vector3(-0.24f, 0.4f, -0.1f) };
             ringGlints = new Transform[glintAt.Length];
             for (int i = 0; i < glintAt.Length; i++)
             {
                 var g = ModelFactory.Node(ringBox, "Glint", glintAt[i]);
-                Figure.Prop(g, "spark");
+                SoftLight.Halo(g, new Color(1f, 0.93f, 0.72f, 0.6f), Vector3.zero, 0.30f, 0.30f);
+                SoftLight.Twinkle(g, new Color(1f, 0.95f, 0.72f), new Vector3(0, 0, -0.005f), 0.24f, 0.10f, 45);
+                SoftLight.Twinkle(g, Color.white, new Vector3(0, 0, -0.01f), 0.46f, 0.085f);
                 ringGlints[i] = g;
             }
             ringBox.gameObject.SetActive(false);
@@ -403,6 +410,8 @@ namespace WeddingRun
                 {
                     float tw = Time.time;
                     ringGem.localRotation = Quaternion.Euler(0, tw * 70f, 0);
+                    ringShine.localScale = Vector3.one * (0.75f + 0.35f * Mathf.Sin(tw * 5.2f));
+                    ringShine.localRotation = Quaternion.Euler(0, 0, 12f * Mathf.Sin(tw * 1.7f));
                     for (int i = 0; i < ringGlints.Length; i++)
                     {
                         float k = Mathf.Max(0f, Mathf.Sin(tw * 6.5f + i * 1.9f));
