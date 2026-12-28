@@ -287,7 +287,7 @@ namespace WeddingRun
             for (int i = 0; i <= bays; i++)
             {
                 float px = Mathf.Clamp(-w / 2 + i * bay, -w / 2 + 0.14f, w / 2 - 0.14f);
-                k.Box(stone, px, y, zf - 0.07f, 0.28f, H, 0.18f);
+                k.Box(stone, px, y, zf - 0.081f, 0.28f, H, 0.158f);
                 k.Box(stone.Shade(0.92f, 0.92f), px, y, zf - 0.09f, 0.38f, 0.22f, 0.24f);
                 k.Box(Gold, px, y + H - 0.32f, zf - 0.1f, 0.38f, 0.14f, 0.24f);
             }
@@ -302,7 +302,7 @@ namespace WeddingRun
             for (int i = 0; i < teeth; i++) k.Box(stone, -w / 2 + (i + 0.5f) * w / teeth, y + H + 0.16f, zf - 0.17f, 0.13f, 0.13f, 0.14f);
             k.Box(stone.Shade(1.05f, 1.05f), 0, y + H + 0.29f, zf + depth / 2, w + 0.44f, 0.15f, depth + 0.6f);
             float py = y + H + 0.44f;
-            k.Box(plain, 0, py, zf + 0.12f, w, 0.62f, 0.22f);
+            k.Box(plain, 0, py, zf + 0.12f, w - 0.02f, 0.62f, 0.22f);
             k.Box(stone, 0, py + 0.62f, zf + 0.12f, w + 0.12f, 0.09f, 0.34f);
             for (int i = 0; i <= bays; i++)
             {

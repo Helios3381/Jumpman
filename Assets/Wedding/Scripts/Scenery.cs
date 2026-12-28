@@ -156,8 +156,12 @@ namespace WeddingRun
 
         // ------------------------------------------------------------------ water
 
+        /// <summary>The level of the sea: clearly below the pavement that reaches over its edge and below the moonlight on it,
+        /// clearly above the ground under it — two surfaces at one height flicker on a phone.</summary>
+        const float Sea = -0.012f;
+
         /// <summary>Water with ripples, the light of the horizon and, at night, the long streaks of the city lights (amount).</summary>
-        static void Water(Kit k, Look l, float w, float z0, float z1, float lights, float y = 0.012f, int seed = 1)
+        static void Water(Kit k, Look l, float w, float z0, float z1, float lights, float y = Sea, int seed = 1)
             => k.Ground(l.With(Pat.Water, 1, 1, lights, seed), -w / 2, w / 2, z0, z1, y);
 
         // ------------------------------------------------------------------ curved beams and hearts

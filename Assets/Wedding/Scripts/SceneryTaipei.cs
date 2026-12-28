@@ -48,7 +48,7 @@ namespace WeddingRun
                 if (r.NextDouble() < 0.5) k.Blob(((Look)"#26405A").To("#4C7480").With(Pat.Leaves, 0.42f, 0.36f, 0.6f), new Vector3(x + 0.7f, 1.3f, -12.7f), new Vector3(0.9f, 0.75f, 0.6f), 2, 0.17f, x, new Vector3(x + 0.7f, 0.8f, -12f));
                 yield return null;
             }
-            Water(k, "#1D2350", w, -52f, -13.9f, 0.95f, 0.012f, 4);
+            Water(k, "#1D2350", w, -52f, -13.9f, 0.95f, Sea, 4);
             using (k.At(-17f, 0, -25f)) RainbowBridge(k, 17f);
             yield return null;
             using (k.At(13f, 0, -31f)) RiverBoat(k);

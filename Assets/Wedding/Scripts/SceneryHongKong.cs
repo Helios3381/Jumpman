@@ -412,11 +412,11 @@ namespace WeddingRun
             using (k.At(x, 0, 0.6f))
             {
                 // ---- the room behind the open front
-                k.Box(((Look)"#8C7468").With(Pat.Slabs, 0.5f, 0.5f, 0.6f), 0, 0, -0.5f, w - 0.3f, 0.12f, 1.8f);
+                k.Box(((Look)"#8C7468").With(Pat.Slabs, 0.5f, 0.5f, 0.6f), 0, 0, -0.5f, w - 0.3f, 0.12f, 1.78f);
                 k.Panel(((Look)(kind == 1 ? "#B4202E" : "#F0B870")).To(kind == 1 ? "#E2604A" : "#FFE2AE").Glow(0.8f), 0, 0.12f, 0.34f, w - 0.5f, 3f);
                 k.Box(wood.Shade(0.8f), 0, 0.12f, 0.3f, w - 0.5f, 0.8f, 0.08f);
                 k.Box(Gold, 0, 0.92f, 0.28f, w - 0.5f, 0.05f, 0.08f);
-                k.Box(wall, 0, 0, 1.1f, w, 3.5f, 1.4f);
+                k.Box(wall, 0, 0, 1.1f, w - 0.02f, 3.5f, 1.4f);
                 foreach (int s in new[] { -1, 1 })
                 {
                     k.Box(wood, s * (w / 2 - 0.24f), 0, -0.45f, 0.48f, 3.4f, 1.78f);
@@ -424,7 +424,7 @@ namespace WeddingRun
                     k.Box(Gold, s * (w / 2 - 0.24f), 2.5f, -0.47f, 0.56f, 0.1f, 1.84f);
                     k.Box(wood.Shade(1.25f, 1.25f), s * (w / 2 - 0.24f), 0.6f, zf - 0.01f, 0.26f, 1.7f, 0.06f);
                 }
-                k.Box(wood, 0, 2.72f, -0.45f, w, 0.78f, 1.8f);
+                k.Box(wood, 0, 2.72f, -0.45f, w + 0.02f, 0.78f, 1.8f);
                 for (int i = -1; i <= 1; i++) Pendant(k, i * 1.65f, 2.42f, -0.62f, 0.4f, 1.15f, kind == 1 ? Gold : ((Look)"#F2E6D0").Gloss(0.4f));
                 switch (kind)
                 {
@@ -474,7 +474,7 @@ namespace WeddingRun
             for (int i = 0; i < 3; i++)
                 using (k.At(-1.66f + i * 1.66f, 0.12f, -0.62f))
                 {
-                    k.Box(wood.Shade(0.8f), 0, 0, 0, 1.44f, 0.72f, 0.7f);
+                    k.Box(wood.Shade(0.8f), 0, 0, 0, 1.44f, 0.7f, 0.7f);
                     k.Box(Gold, 0, 0.66f, 0, 1.5f, 0.06f, 0.76f);
                     k.Box(((Look)"#FFF1CE").Glow(0.95f), 0, 0.72f, 0.06f, 1.38f, 0.34f, 0.5f);
                     for (int j = 0; j < 3; j++)
@@ -685,7 +685,7 @@ namespace WeddingRun
                 k.Box(green, x + 1.2f, 0.62f, 0.4f, 2.3f, 0.035f, 0.05f);
                 k.Box(green, x + 1.2f, 0.17f, 0.4f, 2.3f, 0.05f, 0.05f);
                 for (int i = 1; i < 8; i++) k.Box(green, x + i * 0.3f, 0.2f, 0.4f, 0.032f, 0.6f, 0.032f);
-                for (int i = 0; i < 7; i++) k.Arc(Gold, x + 0.45f + i * 0.3f, 0.71f, 0.4f, 0.045f, 0.075f, 0.03f, 0, 360, 8);
+                for (int i = 0; i < 7; i++) k.Arc(Gold, x + 0.45f + i * 0.3f, 0.728f, 0.4f, 0.043f, 0.0725f, 0.03f, 0, 360, 8);
                 yield return null;
             }
             for (float x = -w / 2 + 5; x < w / 2; x += 16f) Urn(k, r, x, 0.05f, -0.6f, 0.76f, ((Look)"#E9DED6").Gloss(0.25f), Leaf, "#E8589A", "#FFB7D8", "#FFEAF3");

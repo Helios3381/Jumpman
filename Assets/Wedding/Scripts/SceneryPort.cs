@@ -70,7 +70,7 @@ namespace WeddingRun
             }
 
             // ---- the harbour and its ships
-            Water(k, "#1D3378", w, -52f, -13.9f, 0.9f, 0.012f, 7);
+            Water(k, "#1D3378", w, -52f, -13.9f, 0.9f, Sea, 7);
             yield return null;
             using (k.At(-13f, 0, -21f)) Fuji(k);
             yield return null;

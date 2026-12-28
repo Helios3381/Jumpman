@@ -25,7 +25,7 @@ namespace WeddingRun
             k.haze = 0.36f;
             Ridge(k, ((Look)"#5E9C86").To("#90C6A2"), w, 38f, -4f, 6f, 2.4f, 3);
             k.haze = 0;
-            Water(k, "#23A2B8", w, -52f, 56f, 0.2f, 0.012f, 2);
+            Water(k, "#23A2B8", w, -52f, 56f, 0.2f, Sea, 2);
             yield return null;
             KinmenBridge(k, w, 20f, 3f);
             yield return null;
@@ -217,7 +217,7 @@ namespace WeddingRun
             k.Box(KmPanel, 0, high ? -0.6f : 0.55f, 0, 3.5f, high ? 2.5f : 1.35f, 2.2f);
             k.Box(KmCream, 0, 1.78f, -0.02f, 3.6f, 0.16f, 2.24f);
             if (!high) k.Panel("#4A2622", 0, 0, -1.12f, 0.6f, 1.35f);
-            foreach (int s in new[] { -1, 1 }) { k.Panel(KmCream, s * 1.08f, 0.78f, -1.12f, 0.56f, 0.7f); k.Panel("#5A4440", s * 1.08f, 0.86f, -1.13f, 0.38f, 0.54f); }
+            foreach (int s in new[] { -1, 1 }) { k.Panel(KmCream, s * 1.08f, 0.78f, -1.12f, 0.56f, 0.7f); k.Panel("#5A4440", s * 1.08f, 0.86f, -1.16f, 0.38f, 0.54f); }
             MinnanRoof(k, KmTile, 0, 1.94f, 0, 4.1f, 3f, 1.05f, 0.26f, 8, 3);
             SwallowRidge(k, 0, 2.96f, 0, 4.1f, 0.26f, 0.2f, swallow ? 0.62f : 0.06f, false, 12);
         }
@@ -558,7 +558,7 @@ namespace WeddingRun
                 k.Cyl(wood, s * 1.12f, 0.5f, -1.35f, 0.1f, 2.7f, 10);
                 k.Cyl(Gold, s * 1.12f, 2.9f, -1.35f, 0.13f, 0.14f, 10);
             }
-            k.Box(KmCream, 0, 2.62f, -0.76f, 1.84f, 0.24f, 0.2f);
+            k.Box(KmCream, 0, 2.62f, -0.765f, 1.84f, 0.24f, 0.2f);
             k.Box(wood, 0, 2.98f, -1.52f, 2.72f, 0.62f, 0.24f);
             k.Box(Gold, 0, 3f, -1.65f, 2.6f, 0.04f, 0.03f);
             if (!string.IsNullOrEmpty(plaque)) Sign(k, plaque, 0, 3.32f, -1.74f, 1.9f, 0.5f, ((Look)"#2A1614").Gloss(0.5f), "#F4C86A", 2.2f, Gold);
@@ -889,7 +889,7 @@ namespace WeddingRun
                 for (int i = 0; i < 8; i++)
                 {
                     float c = px[i]; bool corner = i == 0 || i == 7;
-                    k.Box(wall.Shade(0.97f, 0.98f), c, y, 0.14f, pier, spring - 0.3f, 0.34f);
+                    k.Box(wall.Shade(0.97f, 0.98f), c, y, 0.14f, pier + 0.012f, spring - 0.3f, 0.34f);
                     k.Box(trim, c, y, -0.04f, 0.8f, 0.1f, 0.3f);
                     k.Box(trim.Shade(0.96f, 1f), c, y + 0.1f, -0.03f, 0.7f, 0.62f, 0.24f);
                     if (f == 0) k.Slab(relief, new Vector3(c, y + 0.41f, -0.16f), new Vector3(0.27f, 0.27f, 0.05f), new Vector3(0, 0, 45));
@@ -905,7 +905,7 @@ namespace WeddingRun
                         k.Box(trim, c, y + dy, 0.14f - q / 4, w + 0.26f, h, 0.36f + q / 2);
                     }
                     k.Box(wall, c, y + 1.86f, 0, 0.62f, 0.1f, 0.22f);
-                    k.Box(trim, c, y + spring + 0.01f, 0.01f, 0.58f, 0.9f, 0.16f);
+                    k.Box(trim, c, y + spring + 0.01f, 0.004f, 0.58f, 0.9f, 0.16f);
                     if (corner && f == 0) for (int j = 0; j < 4; j++) k.Box(j % 2 == 0 ? relief : trim, c, y + spring + 0.04f + j * 0.22f, -0.08f, j % 2 == 0 ? 0.64f : 0.56f, 0.19f, 0.06f);
                     else Field(c, y + spring + 0.1f, -0.075f, 0.36f, 0.72f);
                     yield return null;
@@ -926,7 +926,7 @@ namespace WeddingRun
                 // ---- in the shade behind: doors with latticed fanlights, blue shutters
                 const float back = 1.72f;
                 k.Panel(room, 0, y, back, 14.56f, 3.1f);
-                k.Box(((Look)"#8E8274"), 0, y - 0.12f, 0.95f, W - 0.3f, 0.12f, 1.7f);
+                k.Box(((Look)"#8E8274"), 0, y - 0.13f, 0.95f, W - 0.3f, 0.12f, 1.7f);
                 k.Box(((Look)"#3E342E"), 0, y + 2.94f, 1f, W - 0.3f, 0.12f, 1.6f);
                 foreach (int s in new[] { -1, 1 })
                 {
@@ -1137,7 +1137,7 @@ namespace WeddingRun
                 k.Box(Gold, 0, 3.46f, -0.2f, 1.36f, 0.78f, 0.04f);
                 k.Box(((Look)"#5C2A26").Gloss(0.4f), 0, 3.51f, -0.225f, 1.26f, 0.68f, 0.03f);
                 k.Text("節孝", Hex("#FFD98A"), 0, 3.85f, -0.26f, 3.2f);
-                k.Box(st, 0, 4.32f, 0, 2.1f, 0.24f, 0.46f);
+                k.Box(st, 0, 4.32f, 0, 2.1f, 0.24f, 0.48f);
                 Panels(0, 4.56f, 1.5f, 0.32f, 3);
                 using (k.At(0, 5f, 0)) { k.Roof(roof, carved, 0, 0, 0, 3f, 1.4f, 0.62f, 2.1f, 0.26f, 0.2f, 4, 12, 4); SwallowTail(k, roof.Shade(0.9f, 0.95f), 0, 0.64f, 0, 2.5f, 0.42f, 0.08f, 12); k.Lathe(Gold, 0, 0.64f, 0, 8, true, 0.06f, 0, 0.13f, 0.1f, 0.06f, 0.22f, 0.09f, 0.32f, 0f, 0.5f); }
             }
@@ -1283,7 +1283,7 @@ namespace WeddingRun
             {
                 // cloth with folds and a gilded hem
                 k.Box(Silk, 0, 0.84f, 0, 3.36f, 0.06f, 1.16f);
-                k.Grid(Silk.Shade(0.72f, 1f), 40, 2, (u, v) => new Vector3((u - 0.5f) * 3.36f, 0.08f + v * 0.78f, -0.58f - (1 - v) * (0.05f + 0.045f * Mathf.Sin(u * 75f))));
+                k.Grid(Silk.Shade(0.72f, 1f), 40, 2, (u, v) => new Vector3((u - 0.5f) * 3.36f, 0.08f + v * 0.76f, -0.58f - (1 - v) * (0.05f + 0.045f * Mathf.Sin(u * 75f))));
                 foreach (int s in new[] { -1, 1 }) k.Box(Silk.Shade(0.7f, 0.9f), s * 1.66f, 0.08f, 0, 0.04f, 0.78f, 1.14f);
                 k.Grid(PaleGold.Plain().Glow(0.15f), 40, 1, (u, v) => new Vector3((u - 0.5f) * 3.38f, 0.1f + v * 0.05f, -0.64f - 0.045f * Mathf.Sin(u * 75f)));
                 k.Box(Gold, 0, 0.8f, -0.6f, 3.38f, 0.035f, 0.02f);

@@ -117,7 +117,7 @@ namespace WeddingRun
             }
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.fieldOfView = 40f;
-            cam.nearClipPlane = 0.3f;
+            cam.nearClipPlane = 3f;          // nothing comes this close; the larger it is, the more reliably a phone tells which of two surfaces lies in front
             cam.farClipPlane = 1000f;
             cam.cullingMask &= ~(1 << 31);
 
