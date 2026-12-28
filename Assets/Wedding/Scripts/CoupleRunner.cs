@@ -12,12 +12,12 @@ namespace WeddingRun
     public class CoupleRunner : MonoBehaviour
     {
         // ---- tuning ----
-        public const float Gravity = 58f;
-        public const float JumpVelocity = 16.5f;
-        public const float DoubleJumpVelocity = 15f;
-        public const float HoldGravityScale = 0.5f;   // lighter gravity while the button is held on the way up
+        public const float Gravity = 44f;
+        public const float JumpVelocity = 13.2f;             // a tap: 2.0 m, held: 2.8 m, twice: 5.0 m
+        public const float DoubleJumpVelocity = 11.4f;
+        public const float HoldGravityScale = 0.6f;   // lighter gravity while the button is held on the way up
         public const float MaxHoldTime = 0.22f;
-        public const float FallMultiplier = 1.45f;    // snappier fall
+        public const float FallMultiplier = 1.3f;     // snappier fall
         public const float FastFallVelocity = -26f;   // slide pressed in the air
         public const float CoyoteTime = 0.09f;
         public const float JumpBuffer = 0.14f;
@@ -137,15 +137,15 @@ namespace WeddingRun
         bool holdAllowed, slideQueued;
         float travelled;   // used for the bride's trail
         readonly List<Vector3> trail = new List<Vector3>(); // (distance, y, sliding)
-        float brideY, brideYPrev, brideX;
+        float brideY, brideYPrev, brideX = GroomX - BrideGap;
         bool brideSliding;
 
         public void Build()
         {
             groomHolder = ModelFactory.Node(transform, "GroomHolder", Vector3.zero);
             brideHolder = ModelFactory.Node(transform, "BrideHolder", Vector3.zero);
-            groomRigs = new[] { ModelFactory.BuildGroom(groomHolder, false), ModelFactory.BuildGroom(groomHolder, true), ModelFactory.BuildGroom(groomHolder, true, true) };
-            brideRigs = new[] { ModelFactory.BuildBride(brideHolder, false), ModelFactory.BuildBride(brideHolder, true), ModelFactory.BuildBride(brideHolder, false, true) };
+            groomRigs = new[] { Couple.Groom(groomHolder, ModelFactory.Outfit.Casual), Couple.Groom(groomHolder, ModelFactory.Outfit.Wedding), Couple.Groom(groomHolder, ModelFactory.Outfit.Engagement) };
+            brideRigs = new[] { Couple.Bride(brideHolder, ModelFactory.Outfit.Casual), Couple.Bride(brideHolder, ModelFactory.Outfit.Wedding), Couple.Bride(brideHolder, ModelFactory.Outfit.Engagement) };
             SetFormal(false, false);
             groomHolder.localPosition = new Vector3(GroomX, 0, 0);
             brideHolder.localPosition = new Vector3(GroomX - BrideGap, 0, BrideZ);
@@ -158,9 +158,7 @@ namespace WeddingRun
             for (int i = 0; i < orbiters.Length; i++)
             {
                 var o = ModelFactory.Node(shieldFx, "Orbiter" + i, Vector3.zero);
-                ModelFactory.Part(o, MeshKit.ShieldShape(0.08f), Palette.Gold, Vector3.zero, Vector3.one * 0.32f, default, false, 0.85f);
-                ModelFactory.Part(o, MeshKit.ShieldShape(0.05f), new Color(0.84f, 0.15f, 0.24f), new Vector3(0, 0.01f, -0.03f), Vector3.one * 0.23f, default, false, 0.5f);
-                ModelFactory.Part(o, MeshKit.Diamond(), new Color(1f, 0.96f, 0.75f), new Vector3(0, 0.02f, -0.06f), new Vector3(0.07f, 0.09f, 0.03f), default, true);
+                Figure.Prop(o, "charm");
                 orbiters[i] = o;
             }
             shieldFx.gameObject.SetActive(false);
@@ -170,47 +168,42 @@ namespace WeddingRun
             for (int i = 0; i < 5; i++)
             {
                 float a = i * Mathf.PI * 2 / 5;
-                ModelFactory.Part(dizzy, MeshKit.Diamond(), Palette.Gold, new Vector3(Mathf.Cos(a) * 0.45f, 0, Mathf.Sin(a) * 0.45f), Vector3.one * 0.18f, default, true);
+                Figure.Prop(dizzy, "star", new Vector3(Mathf.Cos(a) * 0.45f, 0, Mathf.Sin(a) * 0.45f));
             }
             dizzy.gameObject.SetActive(false);
 
             ringBox = ModelFactory.Node(groomHolder, "RingBox", Vector3.zero);
-            ModelFactory.Box(ringBox, new Color(0.55f, 0.08f, 0.2f), new Vector3(0, 0, 0), new Vector3(0.24f, 0.16f, 0.22f));
-            ModelFactory.Box(ringBox, new Color(0.55f, 0.08f, 0.2f), new Vector3(0.02f, 0.17f, 0.1f), new Vector3(0.24f, 0.04f, 0.22f), new Vector3(-70, 0, 0));
-            ModelFactory.Box(ringBox, Color.white, new Vector3(0, 0.085f, 0), new Vector3(0.2f, 0.02f, 0.18f));
-            ModelFactory.Part(ringBox, MeshKit.Torus(0.085f, 0.02f, 18, 6), Palette.Gold, new Vector3(0, 0.16f, 0), Vector3.one, default, false, 0.9f);
-            ModelFactory.Box(ringBox, Palette.Gold, new Vector3(0, 0.255f, 0), new Vector3(0.06f, 0.04f, 0.06f));   // the setting
+            Figure.Prop(ringBox, "ringbox");
             // a big diamond that catches the light: bright facets and twinkling star glints
             ringGem = ModelFactory.Node(ringBox, "Diamond", new Vector3(0, 0.35f, 0));
-            ModelFactory.Part(ringGem, MeshKit.Diamond(), new Color(0.82f, 0.97f, 1f), Vector3.zero, Vector3.one * 0.23f, default, true);
-            ModelFactory.Part(ringGem, MeshKit.Diamond(), Color.white, new Vector3(-0.03f, 0.03f, -0.07f), Vector3.one * 0.1f, default, true);
+            Figure.Prop(ringGem, "gem");
             Vector3[] glintAt = { new Vector3(-0.19f, 0.52f, -0.1f), new Vector3(0.17f, 0.47f, -0.1f), new Vector3(0.03f, 0.62f, -0.1f), new Vector3(-0.13f, 0.27f, -0.1f), new Vector3(0.2f, 0.3f, -0.1f), new Vector3(-0.24f, 0.4f, -0.1f) };
             ringGlints = new Transform[glintAt.Length];
             for (int i = 0; i < glintAt.Length; i++)
             {
                 var g = ModelFactory.Node(ringBox, "Glint", glintAt[i]);
-                ModelFactory.Box(g, Color.white, Vector3.zero, new Vector3(0.26f, 0.026f, 0.01f), default, true);
-                ModelFactory.Box(g, Color.white, Vector3.zero, new Vector3(0.026f, 0.26f, 0.01f), default, true);
-                ModelFactory.Box(g, new Color(1f, 0.95f, 0.7f), Vector3.zero, new Vector3(0.09f, 0.016f, 0.01f), new Vector3(0, 0, 45), true);
-                ModelFactory.Box(g, new Color(1f, 0.95f, 0.7f), Vector3.zero, new Vector3(0.016f, 0.09f, 0.01f), new Vector3(0, 0, 45), true);
+                Figure.Prop(g, "spark");
                 ringGlints[i] = g;
             }
             ringBox.gameObject.SetActive(false);
             // 文定: her red tea tray with two cups, and the cup he drinks from
             teaTray = ModelFactory.Node(brideHolder, "TeaTray", Vector3.zero);
-            ModelFactory.Cyl(teaTray, new Color(0.72f, 0.1f, 0.15f), Vector3.zero, 0.2f, 0.03f);
-            ModelFactory.Part(teaTray, MeshKit.Torus(0.2f, 0.014f, 20, 4), Palette.Gold, new Vector3(0, 0.015f, 0), Vector3.one, new Vector3(90, 0, 0));
+            Figure.Prop(teaTray, "teatray");
             teaCupOnTray = ModelFactory.Node(teaTray, "Cup", new Vector3(0.07f, 0.015f, -0.05f));
-            ModelFactory.TeaCup(teaCupOnTray);
-            ModelFactory.TeaCup(ModelFactory.Node(teaTray, "Cup2", new Vector3(-0.08f, 0.015f, 0.04f)));
+            Figure.Prop(teaCupOnTray, "teacup");
+            Figure.Prop(ModelFactory.Node(teaTray, "Cup2", new Vector3(-0.08f, 0.015f, 0.04f)), "teacup");
             teaTray.gameObject.SetActive(false);
             teaCup = ModelFactory.Node(transform, "TeaCup", Vector3.zero);
             teaCup.localScale = Vector3.one * 1.3f;
-            ModelFactory.TeaCup(teaCup);
+            Figure.Prop(teaCup, "teacup");
             teaCup.gameObject.SetActive(false);
-            kissHeart = ModelFactory.Part(transform, MeshKit.Heart(0.2f), new Color(1f, 0.3f, 0.45f), Vector3.zero, Vector3.one * 0.25f, default, true);
+            // the hearts above them shine, by night as well
+            Color shine = new Color(1.15f, 1.3f, 1.25f);
+            kissHeart = ModelFactory.Node(transform, "KissHeart", Vector3.zero);
+            Figure.Prop(kissHeart, "heart", default, shine).localScale = Vector3.one * 0.87f;
             kissHeart.gameObject.SetActive(false);
-            loveHeart = ModelFactory.Part(transform, MeshKit.Heart(0.25f), new Color(1f, 0.36f, 0.52f), Vector3.zero, Vector3.one * 0.6f, default, true);
+            loveHeart = ModelFactory.Node(transform, "LoveHeart", Vector3.zero);
+            Figure.Prop(loveHeart, "heart", default, shine).localScale = Vector3.one * 0.87f;
             loveHeart.gameObject.SetActive(false);
             kissHeart.gameObject.SetActive(false);
         }
@@ -387,10 +380,10 @@ namespace WeddingRun
             groomHolder.localPosition = new Vector3(GroomX, Y, 0);
             // after a bump she walks up next to him; at the wedding finale she walks right up to him
             bool together = state == State.Celebrate || state == State.Propose || state == State.Engage;
-            float bx = state == State.Dead ? GroomX - 0.75f
-                     : state == State.Celebrate ? GroomX - 0.66f
-                     : state == State.Engage ? GroomX - 1.4f
-                     : state == State.Propose ? (proposeTimer > 2.9f ? GroomX - 0.66f : GroomX - 1.05f)
+            float bx = state == State.Dead ? GroomX - 1.82f
+                     : state == State.Celebrate ? GroomX - 0.82f
+                     : state == State.Engage ? GroomX - 1.55f
+                     : state == State.Propose ? (proposeTimer > 2.9f ? GroomX - 0.84f : GroomX - 1.12f)
                      : GroomX - BrideGap;
             brideX = Mathf.MoveTowards(brideX, bx, dt * (together ? 1.6f : 2.5f));
             brideZ = Mathf.MoveTowards(brideZ, together ? -0.22f : BrideZ, dt * 1.5f);
@@ -403,9 +396,9 @@ namespace WeddingRun
                 bool showRing = proposeTimer > 0.8f && proposeTimer < 3.0f;
                 if (ringBox.gameObject.activeSelf != showRing) ringBox.gameObject.SetActive(showRing);
                 float pop = Mathf.Clamp01((proposeTimer - 0.8f) * 4f);
-                ringBox.localPosition = new Vector3(-0.62f, 0.99f, -0.18f);
+                ringBox.localPosition = groomHolder.InverseTransformPoint((Palm(groom.elbowL) + Palm(groom.elbowR)) / 2) + new Vector3(-0.17f, 0.12f, 0);
                 ringBox.localRotation = Quaternion.Euler(0, -20, 0);
-                ringBox.localScale = Vector3.one * UIKit.EaseOutBack(pop) * 1.4f;
+                ringBox.localScale = Vector3.one * UIKit.EaseOutBack(pop) * 1.25f;
                 if (showRing)
                 {
                     float tw = Time.time;
@@ -425,13 +418,13 @@ namespace WeddingRun
                 if (teaTray.gameObject.activeSelf != offering) teaTray.gameObject.SetActive(offering);
                 if (offering)
                 {
-                    teaTray.localPosition = new Vector3(0.5f, 1.08f, -0.08f);
+                    teaTray.localPosition = brideHolder.InverseTransformPoint((Palm(bride.elbowL) + Palm(bride.elbowR)) / 2) + new Vector3(0.12f, 0.055f, 0);
                     teaTray.localScale = Vector3.one * UIKit.EaseOutBack(Mathf.Clamp01((engageTimer - 0.5f) * 4f)) * 1.3f;
                 }
                 bool drinking = state == State.Engage && engageTimer > 1.5f && engageTimer < 2.6f;
                 teaCupOnTray.gameObject.SetActive(!drinking);
                 if (teaCup.gameObject.activeSelf != drinking) teaCup.gameObject.SetActive(drinking);
-                if (drinking) teaCup.position = groom.armR.TransformPoint(new Vector3(0, -0.52f, 0));
+                if (drinking) teaCup.position = groom.elbowR.TransformPoint(new Vector3(0.045f, -0.20f, -0.02f));
             }
             brideHolder.localPosition = new Vector3(brideX, brideY + tiptoe, brideZ);
             // the groom turns around to face her
@@ -490,7 +483,7 @@ namespace WeddingRun
                 // a big heart rises above the kiss
                 if (!loveHeart.gameObject.activeSelf) loveHeart.gameObject.SetActive(true);
                 float k = Mathf.Clamp01((celebrateTimer - 1.5f) / 1.2f);
-                loveHeart.localPosition = new Vector3(GroomX - 0.3f, 2.3f + UIKit.EaseOutCubic(k) * 0.9f, -0.2f);
+                loveHeart.localPosition = new Vector3(GroomX - 0.4f, 2.3f + UIKit.EaseOutCubic(k) * 0.9f, -0.2f);
                 loveHeart.localScale = Vector3.one * (0.3f + UIKit.EaseOutBack(k) * 0.7f + Mathf.Sin(celebrateTimer * 6f) * 0.04f);
                 loveHeart.localRotation = Quaternion.identity;
             }
@@ -507,7 +500,7 @@ namespace WeddingRun
             if (kissHeart.gameObject.activeSelf != kissing) kissHeart.gameObject.SetActive(kissing);
             if (kissing)
             {
-                kissHeart.localPosition = new Vector3(GroomX - 0.36f, 1.78f + Mathf.Sin(celebrateTimer * 3f) * 0.03f, -0.55f);
+                kissHeart.localPosition = new Vector3(GroomX - 0.42f, 2.12f + Mathf.Sin(celebrateTimer * 3f) * 0.03f, -0.45f);
                 kissHeart.localScale = Vector3.one * (0.22f + Mathf.Abs(Mathf.Sin(celebrateTimer * 5f)) * 0.06f) * Mathf.Clamp01((celebrateTimer - 1.4f) * 4f);
             }
         }
@@ -527,7 +520,7 @@ namespace WeddingRun
             if (dizzy.gameObject.activeSelf != bumped) dizzy.gameObject.SetActive(bumped);
             if (bumped)
             {
-                dizzy.localPosition = new Vector3(-0.1f, 1.25f, 0);
+                dizzy.localPosition = new Vector3(-0.46f, 1.56f, 0);
                 dizzy.Rotate(0, dt * 240f, 0, Space.Self);
                 // a small heart floats up between them once she reaches him
                 if (BrideVisible && deadTimer > 0.6f)
@@ -540,16 +533,48 @@ namespace WeddingRun
             }
         }
 
+        /// <summary>How the joints are bent, in degrees: knees backwards, elbows forwards, arms inwards.</summary>
+        struct Joints
+        {
+            public float kneeL, kneeR, elbowL, elbowR;
+            public float wrap;          // forearms turned inwards (hug)
+            public float openL, openR;  // arms further away from the body
+            public float glance;        // head turned towards the camera
+            public float twist;         // shoulders against the hips
+            public float blow;          // hair and veil lifted by the wind
+            public bool shut, joy, wide;     // eyes shut, laughing, surprised
+        }
+
+        /// <summary>The middle of a hand.</summary>
+        static Vector3 Palm(Transform elbow) => elbow.TransformPoint(new Vector3(0, -0.207f, 0));
+
+        static Quaternion ArmPose(bool left, float forwards, float inwards = 0) => Quaternion.Euler(0, left ? -inwards : inwards, forwards);
+
+        /// <summary>Poses one of the two. Only their looks: where they are and what they touch is decided in Tick.</summary>
         void Animate(ModelFactory.Rig r, float y, bool grounded, bool sliding, float dt, float phaseOffset)
         {
             float p = phase - phaseOffset;
-            float s = Mathf.Sin(p);
-            float legSwing, armSwing, bob = 0, lean = 0;
-            float armL = 0, armR = 0;
-            if (r.kneeL && state != State.Propose)
+            float s = Mathf.Sin(p), c = Mathf.Cos(p);
+            float bob = 0, lean = 0;
+            var j = new Joints { glance = Couple.Glance };
+
+            void Arms(float l, float ri, float rate, float inL = 0, float inR = 0)
             {
-                r.kneeL.localRotation = Quaternion.Slerp(r.kneeL.localRotation, Quaternion.identity, dt * 12);
-                r.kneeR.localRotation = Quaternion.Slerp(r.kneeR.localRotation, Quaternion.identity, dt * 12);
+                r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, ArmPose(true, l, inL), dt * rate);
+                r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, ArmPose(false, ri, inR), dt * rate);
+            }
+            // a few steps on the spot where they meet
+            void Walk(float w)
+            {
+                r.legL.localRotation = Quaternion.Euler(0, 0, w * 25f);
+                r.legR.localRotation = Quaternion.Euler(0, 0, -w * 25f);
+                float cw = Mathf.Cos(Time.time * 9f);
+                j.kneeL = 6 + 38 * Mathf.Max(0, cw); j.kneeR = 6 + 38 * Mathf.Max(0, -cw);
+            }
+            void Stand()
+            {
+                r.legL.localRotation = Quaternion.Slerp(r.legL.localRotation, Quaternion.identity, dt * 8);
+                r.legR.localRotation = Quaternion.Slerp(r.legR.localRotation, Quaternion.identity, dt * 8);
             }
 
             if (state == State.Dead)
@@ -560,27 +585,29 @@ namespace WeddingRun
                 {
                     // plop down on the ground, a little dazed
                     float hop = Mathf.Sin(Mathf.Clamp01(deadTimer / 0.3f) * Mathf.PI) * 0.35f;
-                    r.body.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(0, 12f, e));
-                    r.body.localPosition = new Vector3(-0.25f * e, Mathf.Lerp(0, -0.5f, e) + hop, 0);
-                    r.legL.localRotation = Quaternion.Euler(0, 0, 80 * e);
-                    r.legR.localRotation = Quaternion.Euler(0, 0, 70 * e);
-                    r.armL.localRotation = Quaternion.Euler(0, 0, -35 * e);
-                    r.armR.localRotation = Quaternion.Euler(0, 0, -35 * e);
-                    if (r.head) r.head.localRotation = Quaternion.Euler(Mathf.Sin(deadTimer * 5f) * 8f * e, 0, 6f * e);
+                    r.body.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(0, 24f, e));
+                    r.body.localPosition = new Vector3(-0.1f * e, Mathf.Lerp(0, -0.36f, e) + hop, 0);
+                    r.legL.localRotation = Quaternion.Euler(0, 0, 66 * e);
+                    r.legR.localRotation = Quaternion.Euler(0, 0, 57 * e);
+                    r.armL.localRotation = ArmPose(true, -52 * e, -10 * e);
+                    r.armR.localRotation = ArmPose(false, -52 * e, -10 * e);
+                    r.head.localRotation = Quaternion.Euler(Mathf.Sin(deadTimer * 5f) * 8f * e, 0, -8f * e);
+                    j.kneeL = 26 * e; j.kneeR = 12 * e; j.elbowL = j.elbowR = 5; j.shut = e > 0.4f;
                 }
                 else
                 {
                     // she bends towards him and offers her hand
                     r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, -12f), dt * 6);
                     r.body.localPosition = Vector3.zero;
-                    r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, 20), dt * 6);
-                    r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, 75), dt * 6);
+                    Arms(10, 72, 6);
+                    j.elbowL = 66; j.elbowR = 12; j.glance = 8;
                     r.legL.localRotation = Quaternion.identity;
                     r.legR.localRotation = Quaternion.identity;
-                    if (r.head) r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, -10), dt * 6);
+                    r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, -10), dt * 6);
                     if (r.skirt) r.skirt.localRotation = Quaternion.identity;
                 }
                 r.body.localScale = Vector3.one;
+                Bend(r, j, dt, y, 14);
                 return;
             }
 
@@ -595,34 +622,39 @@ namespace WeddingRun
                     float e = kneel * kneel * (3 - 2 * kneel);
                     // far leg: thigh forward, shin straight down, foot flat on the ground
                     // near leg: knee on the ground, shin back along the road, toes tucked
-                    r.body.localPosition = Vector3.Lerp(r.body.localPosition, new Vector3(0, -0.29f * e, 0), dt * 12);
-                    r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, hugging ? -6f : 0f), dt * 8);
-                    r.legL.localRotation = Quaternion.Euler(0, 0, 80f * e);
-                    if (r.kneeL) r.kneeL.localRotation = Quaternion.Euler(0, 0, -80f * e);
+                    r.body.localPosition = Vector3.Lerp(r.body.localPosition, new Vector3(hugging ? -0.08f : 0, -0.205f * e, 0), dt * 12);
+                    r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, hugging ? -5f : 0f), dt * 8);
+                    r.legL.localRotation = Quaternion.Euler(0, 0, 75f * e);
+                    r.kneeL.localRotation = Quaternion.Euler(0, 0, -75f * e);
                     r.legR.localRotation = Quaternion.Euler(0, 0, -5f * e);
-                    if (r.kneeR) r.kneeR.localRotation = Quaternion.Euler(0, 0, -95f * e);
-                    r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, hugging ? 80f : 75f * e), dt * 10);
-                    r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, hugging ? 95f : 35f * e), dt * 10);
-                    if (r.head) r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, hugging ? -12f : 8f * e), dt * 8);
+                    r.kneeR.localRotation = Quaternion.Euler(0, 0, -103f * e);
+                    j.kneeL = 75 * e; j.kneeR = 103 * e;
+                    // both hands hold the box
+                    if (hugging) { Arms(58, 54, 10); j.elbowL = j.elbowR = 20; j.wrap = 38; j.openL = j.openR = 10; }
+                    else { Arms(76 * e, 76 * e, 10, 14 * e, 14 * e); j.elbowL = j.elbowR = 4 + 4 * e; }
+                    j.glance = hugging ? 6 : -14; j.joy = hugging && t > 3.1f;
+                    r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, hugging ? -4f : 8f * e), dt * 8);
                 }
                 else
                 {
                     bool walking = t < 0.6f;
                     float w = Mathf.Sin(Time.time * 9f);
-                    r.legL.localRotation = walking ? Quaternion.Euler(0, 0, w * 25f) : Quaternion.Slerp(r.legL.localRotation, Quaternion.identity, dt * 8);
-                    r.legR.localRotation = walking ? Quaternion.Euler(0, 0, -w * 25f) : Quaternion.Slerp(r.legR.localRotation, Quaternion.identity, dt * 8);
-                    // surprised: hands to her mouth → nods "yes" → hug
-                    bool surprised = t > 0.8f && t < 2.2f;
-                    float aL = hugging ? 95f : surprised ? 150f : 40f, aR = hugging ? 70f : surprised ? 145f : 10f;
-                    r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, aL), dt * 10);
-                    r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, aR), dt * 10);
-                    r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, surprised ? 7f : hugging ? -6f : 0f), dt * 8);
-                    r.body.localPosition = Vector3.Lerp(r.body.localPosition, Vector3.zero, dt * 8);
-                    float nod = t > 2.2f && t < 2.9f ? Mathf.Sin((t - 2.2f) * 18f) * 12f : 0f;
-                    if (r.head) r.head.localRotation = Quaternion.Euler(0, 0, nod + (hugging ? -14f : 0f));
+                    if (walking) Walk(w); else Stand();
+                    // surprised: a hand to her mouth → nods "yes" → hug
+                    bool surprised = t > 0.8f && t < 2.2f, yes = t >= 2.2f && !hugging;
+                    if (hugging) { Arms(104, 100, 10); j.elbowL = j.elbowR = 8; j.wrap = 26; j.openL = j.openR = 4; }
+                    else if (surprised) { Arms(20, 82, 10, 6, 27); j.elbowL = 84; j.elbowR = 88; }
+                    else if (yes) { Arms(34, 40, 10, 12, 22); j.elbowL = 84; j.elbowR = 98; }
+                    else { Arms(14, 10, 10); j.elbowL = 76; j.elbowR = 14; }
+                    r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, surprised ? 7f : hugging ? -5f : 0f), dt * 8);
+                    r.body.localPosition = Vector3.Lerp(r.body.localPosition, new Vector3(hugging ? -0.08f : 0, 0, 0), dt * 8);
+                    float nod = yes ? Mathf.Sin((t - 2.2f) * 18f) * 12f : 0f;
+                    r.head.localRotation = Quaternion.Euler(0, 0, nod + (hugging ? 3f : 0f));
                     if (r.skirt) r.skirt.localRotation = Quaternion.Euler(0, 0, walking ? w * 4f : 0f);
+                    j.glance = hugging ? 22 : 26; j.wide = surprised; j.joy = yes || (hugging && t > 3.2f);
                 }
                 r.body.localScale = Vector3.one;
+                Bend(r, j, dt, y, 12);
                 return;
             }
 
@@ -635,34 +667,35 @@ namespace WeddingRun
                     // he bows to her, then drinks the tea; afterwards he cheers
                     float bow = t > 0.7f && t < 1.45f ? Mathf.Sin((t - 0.7f) / 0.75f * Mathf.PI) : 0f;
                     float cheer = served && !drinking ? Mathf.Sin(Time.time * 8f) * 15f : 0f;
-                    r.legL.localRotation = Quaternion.Slerp(r.legL.localRotation, Quaternion.identity, dt * 8);
-                    r.legR.localRotation = Quaternion.Slerp(r.legR.localRotation, Quaternion.identity, dt * 8);
+                    Stand();
                     r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, -12f * bow), dt * 10);
                     r.body.localPosition = Vector3.Lerp(r.body.localPosition, Vector3.zero, dt * 8);
-                    float aL = drinking ? 60f : served ? 150f + cheer : 0f, aR = drinking ? 120f : served ? 150f - cheer : 0f;
-                    r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, aL), dt * 10);
-                    r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, aR), dt * 10);
-                    if (r.head) r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, drinking ? 14f : 0f), dt * 8);
+                    if (drinking) { Arms(52, 80, 10, 24, 26); j.elbowL = 86; j.elbowR = 74; }
+                    else if (served) { Arms(70f + cheer, 70f - cheer, 10); j.elbowL = j.elbowR = 60; j.openL = j.openR = 12; }
+                    else { Arms(6 + 20 * bow, 6 + 20 * bow, 10, 14 * bow, 14 * bow); j.elbowL = j.elbowR = 12 + 46 * bow; }
+                    r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, drinking ? 14f : 0f), dt * 8);
+                    j.glance = served && !drinking ? -26 : -14; j.shut = bow > 0.5f || drinking; j.joy = served && !drinking;
                 }
                 else
                 {
                     bool walking = t < 0.6f;
                     float w = Mathf.Sin(Time.time * 9f);
-                    r.legL.localRotation = walking ? Quaternion.Euler(0, 0, w * 25f) : Quaternion.Slerp(r.legL.localRotation, Quaternion.identity, dt * 8);
-                    r.legR.localRotation = walking ? Quaternion.Euler(0, 0, -w * 25f) : Quaternion.Slerp(r.legR.localRotation, Quaternion.identity, dt * 8);
+                    if (walking) Walk(w); else Stand();
                     // both hands hold the tray out to him; once he has drunk she claps
                     bool offering = t > 0.5f && t < 2.6f;
-                    float clap = served && !offering ? Mathf.Sin(Time.time * 14f) * 14f : 0f;
-                    float a = offering ? 75f : served ? 120f : 20f;
-                    r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, a + clap), dt * 10);
-                    r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, a - clap), dt * 10);
+                    float clap = served && !offering ? Mathf.Sin(Time.time * 14f) * 9f : 0f;
+                    if (offering) { Arms(66, 66, 10, -3, -3); j.elbowL = j.elbowR = 18; }
+                    else if (served) { Arms(56, 56, 10, 27 + clap, 27 + clap); j.elbowL = j.elbowR = 64; }
+                    else { Arms(20, 20, 10); j.elbowL = 70; j.elbowR = 20; }
                     r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, offering && t > 0.8f && t < 1.4f ? -10f : 0f), dt * 8);
                     r.body.localPosition = Vector3.Lerp(r.body.localPosition, Vector3.zero, dt * 8);
                     float nod = served && t < 2.9f ? Mathf.Sin((t - 2.2f) * 18f) * 10f : 0f;
-                    if (r.head) r.head.localRotation = Quaternion.Euler(0, 0, nod);
+                    r.head.localRotation = Quaternion.Euler(0, 0, nod);
                     if (r.skirt) r.skirt.localRotation = Quaternion.Euler(0, 0, walking ? w * 4f : 0f);
+                    j.glance = 26; j.joy = served && !offering;
                 }
                 r.body.localScale = Vector3.one;
+                Bend(r, j, dt, y, 12);
                 return;
             }
 
@@ -672,77 +705,80 @@ namespace WeddingRun
                 bool walking = r.isBride && t < 1.1f;
                 float hug = Mathf.Clamp01((t - 0.9f) / 0.4f);
                 float kiss = Mathf.Clamp01((t - 1.3f) / 0.3f);
-                if (walking)
-                {
-                    float w = Mathf.Sin(Time.time * 9f);
-                    r.legL.localRotation = Quaternion.Euler(0, 0, w * 25f);
-                    r.legR.localRotation = Quaternion.Euler(0, 0, -w * 25f);
-                }
+                if (walking) Walk(Mathf.Sin(Time.time * 9f));
                 else
                 {
                     r.legL.localRotation = Quaternion.Slerp(r.legL.localRotation, Quaternion.identity, dt * 8);
                     r.legR.localRotation = Quaternion.Slerp(r.legR.localRotation, Quaternion.Euler(0, 0, r.isBride ? -18f * kiss : 0), dt * 8);
+                    if (r.isBride) j.kneeR = 44 * kiss;
                 }
                 // arms wrap around each other, bodies lean in, heads tilt for the kiss
-                float armA = Mathf.Lerp(r.isBride ? 40f : 0f, r.isBride ? 95f : 80f, hug);
-                float armB = Mathf.Lerp(0f, r.isBride ? 70f : 95f, hug);
-                r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, armA), dt * 10);
-                r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, armB), dt * 10);
-                r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, -6f * hug), dt * 8);
-                r.body.localPosition = Vector3.Lerp(r.body.localPosition, Vector3.zero, dt * 8);
+                Arms(Mathf.Lerp(r.isBride ? 16f : 4f, r.isBride ? 104f : 58f, hug), Mathf.Lerp(4f, r.isBride ? 100f : 54f, hug), 10);
+                j.elbowL = Mathf.Lerp(r.isBride ? 72 : 12, r.isBride ? 8 : 20, hug); j.elbowR = Mathf.Lerp(12, r.isBride ? 8 : 20, hug); j.wrap = (r.isBride ? 26 : 38) * hug;
+                j.openL = j.openR = (r.isBride ? 4 : 10) * hug;
+                r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, -5f * hug), dt * 8);
+                r.body.localPosition = Vector3.Lerp(r.body.localPosition, new Vector3(-0.10f * hug + 0.02f * kiss, 0, 0), dt * 8);
                 r.body.localScale = Vector3.one;
-                if (r.head) r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, -14f * kiss), dt * 8);
+                r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, (r.isBride ? 5f : -3f) * kiss), dt * 8);
                 if (r.skirt) r.skirt.localRotation = Quaternion.Euler(0, 0, walking ? Mathf.Sin(Time.time * 9f) * 4f : 0f);
+                j.glance = (r.isBride ? 24 : -12) * (1 - hug); j.shut = kiss > 0.4f;
+                Bend(r, j, dt, y, 12);
+                return;
+            }
+
+            if (sliding && grounded && state != State.Idle)
+            {
+                // baseball-style slide: lean back, legs forward
+                // body leans back 70°, legs stretch forward along the ground (kept above the road so they stay visible)
+                float lean2 = r.isBride ? 52f : 70f;
+                r.legL.localRotation = Quaternion.Slerp(r.legL.localRotation, Quaternion.Euler(0, 0, 90f - lean2 + 12f), dt * 25);
+                r.legR.localRotation = Quaternion.Slerp(r.legR.localRotation, Quaternion.Euler(0, 0, 76f - lean2 + 4f), dt * 25);
+                j.kneeL = 34; j.kneeR = 6;
+                if (r.isBride) { Arms(30, -72, 16); j.elbowL = 72; j.elbowR = 12; }
+                else { Arms(-50, -72, 16, -8, 4); j.elbowL = 14; j.elbowR = 26; }
+                var target = Quaternion.Euler(0, 0, lean2);
+                r.body.localRotation = Quaternion.Slerp(r.body.localRotation, target, dt * 25);
+                r.body.localPosition = new Vector3(r.isBride ? 0.35f : 0.45f, r.isBride ? 0.02f : 0.04f, 0);
+                r.body.localScale = Vector3.one;
+                r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, -20), dt * 16);
+                if (r.skirt) r.skirt.localRotation = Quaternion.Euler(0, 0, -6);
+                j.blow = 26;
+                Bend(r, j, dt, y, 22);
                 return;
             }
 
             if (state == State.Idle)
             {
                 bob = Mathf.Sin(Time.time * 2.2f + phaseOffset) * 0.025f;
-                armL = -6 + Mathf.Sin(Time.time * 2.2f) * 4;
-                armR = r.isBride ? 8 : 150 + Mathf.Sin(Time.time * 7f) * 22f; // groom waves
-                if (r.isBride) armL = 40;
                 r.legL.localRotation = Quaternion.identity;
                 r.legR.localRotation = Quaternion.identity;
-            }
-            else if (sliding && grounded)
-            {
-                // baseball-style slide: lean back, legs forward
-                // body leans back 70°, legs stretch forward along the ground (kept above the road so they stay visible)
-                float lean2 = r.isBride ? 52f : 70f;
-                r.legL.localRotation = Quaternion.Slerp(r.legL.localRotation, Quaternion.Euler(0, 0, 90f - lean2), dt * 25);
-                r.legR.localRotation = Quaternion.Slerp(r.legR.localRotation, Quaternion.Euler(0, 0, 76f - lean2), dt * 25);
-                armL = r.isBride ? 60 : -50; armR = -75;
-                var target = Quaternion.Euler(0, 0, lean2);
-                r.body.localRotation = Quaternion.Slerp(r.body.localRotation, target, dt * 25);
-                r.body.localPosition = new Vector3(r.isBride ? 0.35f : 0.45f, r.isBride ? 0.02f : 0.04f, 0);
-                r.body.localScale = Vector3.one;
-                r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, armL), dt * 16);
-                r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, armR), dt * 16);
-                if (r.skirt) r.skirt.localRotation = Quaternion.Euler(0, 0, -20);
-                return;
+                float sway = Mathf.Sin(Time.time * 2.2f) * 4;
+                if (r.isBride) { Arms(14 + sway * 0.4f, 8, 16); j.elbowL = 76; j.elbowR = 14; }
+                else { Arms(-6 + sway, 108, 16); j.elbowL = 14; j.elbowR = 48 + Mathf.Sin(Time.time * 7f) * 24f; j.openR = 30; }    // groom waves
+                j.blow = 2;
             }
             else if (grounded)
             {
-                legSwing = s * 42f;
-                armSwing = -s * 38f;
-                bob = Mathf.Abs(Mathf.Cos(p)) * 0.08f;
+                // the leg that swings forwards bends its knee, the arms swing against the legs
+                float legSwing = s * (r.gown ? 23f : 42f), armSwing = -s * 38f;
+                bob = Mathf.Abs(c) * 0.08f;
                 lean = -7f;
                 r.legL.localRotation = Quaternion.Euler(0, 0, legSwing);
                 r.legR.localRotation = Quaternion.Euler(0, 0, -legSwing);
-                armL = armSwing; armR = -armSwing;
-                if (r.isBride) armL = 45 + s * 8;
+                j.kneeL = 9 + 74 * Mathf.Max(0, c); j.kneeR = 9 + 74 * Mathf.Max(0, -c);
+                if (r.isBride) { Arms(15 + s * 6, -armSwing * 0.86f, 16); j.elbowL = 74; j.elbowR = 66 + 12 * s; }
+                else { Arms(armSwing, -armSwing, 16); j.elbowL = 74 - 14 * s; j.elbowR = 74 + 14 * s; }
+                j.twist = -s * 9; j.blow = 9 + 4 * Mathf.Sin(2 * p);
             }
             else
             {
-                r.legL.localRotation = Quaternion.Slerp(r.legL.localRotation, Quaternion.Euler(0, 0, 40), dt * 18);
-                r.legR.localRotation = Quaternion.Slerp(r.legR.localRotation, Quaternion.Euler(0, 0, -25), dt * 18);
-                armL = r.isBride ? 70 : 155; armR = 140;
+                r.legL.localRotation = Quaternion.Slerp(r.legL.localRotation, Quaternion.Euler(0, 0, r.gown ? 24 : 48), dt * 18);
+                r.legR.localRotation = Quaternion.Slerp(r.legR.localRotation, Quaternion.Euler(0, 0, r.gown ? -14 : -20), dt * 18);
+                // one arm up in the air, on the far side, so that both faces stay free
+                if (r.isBride) { Arms(38, 138, 16); j.elbowL = 66; j.elbowR = 12; j.openR = -48; } else { Arms(-46, 130, 16); j.elbowL = 32; j.elbowR = 12; j.openL = 10; j.openR = -48; }
+                j.kneeL = 62; j.kneeR = 46; j.blow = 8;
                 lean = -4f;
             }
-
-            r.armL.localRotation = Quaternion.Slerp(r.armL.localRotation, Quaternion.Euler(0, 0, armL), dt * 16);
-            r.armR.localRotation = Quaternion.Slerp(r.armR.localRotation, Quaternion.Euler(0, 0, armR), dt * 16);
 
             // double-jump flip (groom only) + land squash
             float flip = 0;
@@ -768,8 +804,46 @@ namespace WeddingRun
                 r.body.localRotation = Quaternion.Slerp(r.body.localRotation, Quaternion.Euler(0, 0, lean), dt * 20);
                 r.body.localPosition = Vector3.Lerp(r.body.localPosition, new Vector3(0, bob, 0), dt * 20);
             }
-            if (r.head) r.head.localRotation = Quaternion.identity;
+            r.head.localRotation = Quaternion.Slerp(r.head.localRotation, Quaternion.Euler(0, 0, -lean * 0.5f), dt * 16);
             if (r.skirt) r.skirt.localRotation = Quaternion.Euler(0, 0, grounded ? s * 4f : 8f);
+            Bend(r, j, dt, y, state == State.Run && grounded ? 26 : 16);
+        }
+
+        /// <summary>Knees, elbows, the look on their faces, and everything that follows a movement: hair, veil, skirt, what she holds.</summary>
+        void Bend(ModelFactory.Rig r, in Joints j, float dt, float y, float rate)
+        {
+            void To(Transform t, Quaternion q) => t.localRotation = Quaternion.Slerp(t.localRotation, q, dt * rate);
+            // under a long gown the shins stay where the cloth is
+            float most = r.gown ? 30 : 180;
+            To(r.kneeL, Quaternion.Euler(0, 0, -Mathf.Min(most, j.kneeL))); To(r.kneeR, Quaternion.Euler(0, 0, -Mathf.Min(most, j.kneeR)));
+            To(r.sideL, Quaternion.Euler(10 + j.openL, 0, 0)); To(r.sideR, Quaternion.Euler(-10 - j.openR, 0, 0));
+            To(r.elbowL, Quaternion.Euler(-j.wrap, 0, j.elbowL)); To(r.elbowR, Quaternion.Euler(j.wrap, 0, j.elbowR));
+            To(r.torso, Quaternion.Euler(0, j.twist, 0));
+            r.look.localRotation = Quaternion.Slerp(r.look.localRotation, Quaternion.Euler(0, j.glance - j.twist * 0.7f, 0), dt * 7f);
+
+            // the look on the face, and a blink every few seconds
+            float beat = Mathf.Repeat(Time.time + (r.isBride ? 1.7f : 0f), 3.7f);
+            r.figure.mood = j.joy ? 2 : j.shut || beat < 0.11f ? 1 : j.wide ? 3 : 0;
+
+            // hair and veil stream behind her and fly up when she comes down
+            float fall = dt > 1e-5f ? Mathf.Clamp((r.lastY - y) / dt * 2.4f, -7f, 40f) : 0f;
+            r.lastY = y;
+            r.sway = Mathf.Lerp(r.sway, j.blow + fall, Mathf.Min(1, dt * 9f));
+            if (r.tail) r.tail.localRotation = Quaternion.Euler(0, Mathf.Sin(Time.time * 2.3f) * 2.5f, -r.sway * 1.2f - Mathf.Sin(Time.time * 5.1f) * 2f);
+
+            // the skirt gives way to the legs
+            if (r.skirtF)
+            {
+                float a = Mathf.DeltaAngle(0, r.legL.localEulerAngles.z), b = Mathf.DeltaAngle(0, r.legR.localEulerAngles.z), own = Mathf.DeltaAngle(0, r.skirt.localEulerAngles.z);
+                r.skirtF.localRotation = Quaternion.Euler(0, 0, Mathf.Max(0, Mathf.Max(a, b) * r.give - Mathf.Max(0, own)));
+                r.skirtB.localRotation = Quaternion.Euler(0, 0, Mathf.Min(0, Mathf.Min(a, b) * r.give - Mathf.Min(0, own)));
+            }
+            // tea, flowers and fan stay upright in her hand; the fan is put away while she serves the tea
+            if (r.bouquet)
+            {
+                r.bouquet.rotation = r.torso.rotation * Quaternion.Euler(0, 0, r.tilt);
+                r.bouquet.localScale = Vector3.one * (state == State.Engage ? 1 - Mathf.Clamp01((engageTimer - 0.35f) * 8f) + Mathf.Clamp01((engageTimer - 2.7f) * 6f) : 1);
+            }
         }
     }
 }

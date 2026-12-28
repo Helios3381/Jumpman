@@ -348,6 +348,10 @@ MonoBehaviour:
   fontBold: {fileID: 11400000, guid: 7800fae058e174d2b878de4a4206664b, type: 2}
   fontRegular: {fileID: 11400000, guid: 7800fae058e174d2b878de4a4206664b, type: 2}
   fontJapanese: {fileID: 11400000, guid: d877c653244f948dbb2f5f3c0d6f1c03, type: 2}
+  fontSerif: {fileID: 11400000, guid: 9b3d1e611d19459468c29e21cb8fbdad, type: 2}
+  fontDisplay: {fileID: 11400000, guid: b3df77f8ef671cf458f6c5068a601f83, type: 2}
+  uiShapeMaterial: {fileID: 2100000, guid: 5ed0efe9fcf1b4d4290dede86419cb0e, type: 2}
+  sceneryMaterial: {fileID: 2100000, guid: d623bab965ebbfc418cb4f3b2cbe3c46, type: 2}
   music: {fileID: 8300000, guid: 25cab2cb038393d499c2ef12d6c5fe30, type: 3}
   gameOverMusic: {fileID: 8300000, guid: 1637b1160c441e94cb35580a7a9936c8, type: 3}
   jumpSound: {fileID: 8300000, guid: 08ab7053d586c458db3774d33c141a4b, type: 3}

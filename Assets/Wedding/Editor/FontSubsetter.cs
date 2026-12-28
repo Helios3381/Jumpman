@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TextCore;
 using UnityEngine.TextCore.LowLevel;
 
 namespace WeddingRun.EditorTools
@@ -28,6 +29,14 @@ namespace WeddingRun.EditorTools
 
         // Same proportions as the original dynamic assets (90 pt / padding 9), a bit smaller so it all fits one atlas.
         const int PointSize = 64, Padding = 6;
+
+        // Heavy serif of the UI (titles, buttons, names, numbers): the same face in two sizes.
+        const string SerifSource = "Assets/Fonts/LoveRunSerif-Black.ttf";
+        const string SerifPath = OutDir + "/LoveRunSerif Subset SDF.asset";
+        const string DisplayPath = OutDir + "/LoveRunSerif Display SDF.asset";
+        static readonly string[] SerifScripts = { "GameUI.cs", "WeddingData.cs", "WeddingGame.cs", "Loc.cs" };
+        const int SerifSize = 48, SerifPadding = 6, DisplaySize = 144, DisplayPadding = 14;   // sizes weighed against the download (guests are on mobile data)
+        const string DisplayChars = " LOVERUNG!0123456789,.-+×";                            // title, scores, countdown; anything else comes from the text font
         const string Extra = "…·、。，！？：；（）「」『』—～×→↑↓←★♥♡©・ー　";
 
         /// <summary>Returns (main font, Japanese fallback or null), regenerating them if needed.</summary>
@@ -42,15 +51,73 @@ namespace WeddingRun.EditorTools
         }
 
         [MenuItem("Tools/Wedding Run/Rebuild Font Subsets")]
-        public static void RebuildMenu() => Generate(CollectCharacters());
+        public static void RebuildMenu()
+        {
+            var (bold, _) = Generate(CollectCharacters());
+            AssetDatabase.DeleteAsset(SerifPath);
+            AssetDatabase.DeleteAsset(DisplayPath);
+            EnsureSerif(bold);
+        }
 
-        static string CollectCharacters()
+        /// <summary>
+        /// The serif with every character of the UI texts, and the same face with large capitals and digits (LOVE RUN, scores).
+        /// Regenerated when a UI text needs a character that is not in there yet.
+        /// </summary>
+        public static (TMP_FontAsset text, TMP_FontAsset display) EnsureSerif(TMP_FontAsset fallback)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<Font>(SerifSource);
+            string chars = CollectCharacters(SerifScripts);
+            var text = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(SerifPath);
+            if (text == null || !text.HasCharacters(chars))
+            {
+                text = Make(source, SerifPath, chars, 2048, 1024, out string missing, SerifSize, SerifPadding);
+                if (!string.IsNullOrEmpty(missing)) Debug.LogWarning("[FontSubset] not in the serif, shown in the main font: " + missing);
+                CentreLine(text);
+                text.fallbackFontAssetTable = new List<TMP_FontAsset> { fallback };
+                Debug.Log($"[FontSubset] {chars.Length} characters → {SerifPath} ({text.atlasTextures.Length} atlas)");
+            }
+            var display = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(DisplayPath);
+            if (display == null)
+            {
+                display = Make(source, DisplayPath, DisplayChars, 1024, 1024, out _, DisplaySize, DisplayPadding);
+                CentreLine(display);
+                EvenDigits(display);
+                display.fallbackFontAssetTable = new List<TMP_FontAsset> { text };
+                Debug.Log($"[FontSubset] {DisplayChars.Length} large characters → {DisplayPath} ({display.atlasTextures.Length} atlas)");
+            }
+            EditorUtility.SetDirty(text);
+            EditorUtility.SetDirty(display);
+            AssetDatabase.SaveAssets();
+            return (text, display);
+        }
+
+        /// <summary>The font's line box leaves more room above the characters than below: even it out, so that text sits in the middle of a button.</summary>
+        static void CentreLine(TMP_FontAsset fa)
+        {
+            var info = fa.faceInfo;
+            info.ascentLine = 2 * 0.38f * info.pointSize - info.descentLine;   // 0.38 em = middle of a CJK character
+            fa.faceInfo = info;
+        }
+
+        /// <summary>Every digit as wide as a zero (the font's 1 is narrower), so that a running score does not wobble.</summary>
+        static void EvenDigits(TMP_FontAsset fa)
+        {
+            float width = fa.characterLookupTable['0'].glyph.metrics.horizontalAdvance;
+            for (char c = '1'; c <= '9'; c++)
+            {
+                var g = fa.characterLookupTable[c].glyph;
+                var m = g.metrics;
+                g.metrics = new GlyphMetrics(m.width, m.height, m.horizontalBearingX + (width - m.horizontalAdvance) / 2, m.horizontalBearingY, width);
+            }
+        }
+
+        static string CollectCharacters(params string[] scripts)
         {
             var set = new SortedSet<char>();
             for (char c = (char)32; c < 127; c++) set.Add(c);
             foreach (char c in Extra) set.Add(c);
             var literal = new Regex(@"""(?:[^""\\\n]|\\.)*""|'(?:[^'\\\n]|\\.)'");
-            foreach (var file in Directory.GetFiles(ScriptDir, "*.cs", SearchOption.AllDirectories))
+            foreach (var file in Directory.GetFiles(ScriptDir, "*.cs", SearchOption.AllDirectories).Where(f => scripts.Length == 0 || scripts.Contains(Path.GetFileName(f))))
                 foreach (Match m in literal.Matches(File.ReadAllText(file, Encoding.UTF8)))
                     foreach (char c in m.Value)
                         if (c > 126 && !char.IsSurrogate(c) && !char.IsControl(c)) set.Add(c);
@@ -82,10 +149,10 @@ namespace WeddingRun.EditorTools
             return (bold, jp);
         }
 
-        static TMP_FontAsset Make(Font source, string path, string chars, int w, int h, out string missing)
+        static TMP_FontAsset Make(Font source, string path, string chars, int w, int h, out string missing, int pointSize = PointSize, int padding = Padding)
         {
             AssetDatabase.DeleteAsset(path);
-            var fa = TMP_FontAsset.CreateFontAsset(source, PointSize, Padding, GlyphRenderMode.SDFAA, w, h, AtlasPopulationMode.Dynamic, true);
+            var fa = TMP_FontAsset.CreateFontAsset(source, pointSize, padding, GlyphRenderMode.SDFAA, w, h, AtlasPopulationMode.Dynamic, true);
             fa.name = Path.GetFileNameWithoutExtension(path);
             fa.TryAddCharacters(chars, out missing);
 

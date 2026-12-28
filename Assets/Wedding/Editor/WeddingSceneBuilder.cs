@@ -60,6 +60,8 @@ namespace WeddingRun.EditorTools
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.color = new Color(1, 1, 1, 0.5f);
             });
+            var uiShape = MakeMat("WR_UIShape", "WeddingRun/UI Shape");
+            var scenery = MakeMat("WR_Scenery", "WeddingRun/Scenery", m => m.color = Color.white);
             AssetDatabase.SaveAssets();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -94,6 +96,11 @@ namespace WeddingRun.EditorTools
             game.fontBold = fontBold;
             game.fontRegular = fontBold;
             game.fontJapanese = fontJapanese;
+            var (fontSerif, fontDisplay) = FontSubsetter.EnsureSerif(fontBold);
+            game.fontSerif = fontSerif;
+            game.fontDisplay = fontDisplay;
+            game.uiShapeMaterial = uiShape;
+            game.sceneryMaterial = scenery;
             game.music = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/BGM/Theme.mp3");
             game.gameOverMusic = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/BGM/Gameover.wav");
             game.jumpSound = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Course Library/Sound/SFX/jump1.wav");

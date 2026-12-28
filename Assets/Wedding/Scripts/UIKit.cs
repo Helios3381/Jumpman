@@ -8,45 +8,19 @@ using UnityEngine.UI;
 
 namespace WeddingRun
 {
-    /// <summary>Tiny code-only UI kit: generated rounded sprites, builders and unscaled-time tweens.</summary>
+    /// <summary>Tiny code-only UI kit: builders and unscaled-time tweens. The look itself is in <see cref="UITheme"/>.</summary>
     public static class UIKit
     {
         public static TMP_FontAsset Bold, Regular;
-        public static Sprite Round16, Round32, Pill, Circle, Shadow, White;
+        public static Sprite White;
         public static Action ClickSound, HoverSound;
         static MonoBehaviour runner;
 
         public static void Init(MonoBehaviour coroutineRunner, TMP_FontAsset bold, TMP_FontAsset regular)
         {
             runner = coroutineRunner; Bold = bold; Regular = regular;
-            Round16 = RoundedSprite(16, 0, 1.5f);
-            Round32 = RoundedSprite(32, 0, 1.5f);
-            Pill = RoundedSprite(64, 0, 1.5f);
-            Circle = RoundedSprite(64, 0, 1.5f, false);
-            Shadow = RoundedSprite(40, 24, 24f);
             var tex = new Texture2D(4, 4); var px = new Color[16]; for (int i = 0; i < 16; i++) px[i] = Color.white; tex.SetPixels(px); tex.Apply();
             White = Sprite.Create(tex, new Rect(0, 0, 4, 4), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, new Vector4(1, 1, 1, 1));
-        }
-
-        /// <summary>SDF-style rounded rectangle, generated so it is crisp at any size (9-sliced).</summary>
-        static Sprite RoundedSprite(int radius, int pad, float softness, bool sliced = true)
-        {
-            int size = (radius + pad) * 2 + 2;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            float c = size / 2f;
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float px = Mathf.Abs(x + 0.5f - c) - 1f, py = Mathf.Abs(y + 0.5f - c) - 1f; // 1px straight middle
-                    float qx = Mathf.Max(px, 0), qy = Mathf.Max(py, 0);
-                    float d = Mathf.Sqrt(qx * qx + qy * qy) - radius;
-                    float a = pad > 0 ? Mathf.Pow(Mathf.Clamp01(1 - (d + softness * 0.15f) / (pad)), 2.2f) : Mathf.Clamp01(0.5f - d / softness);
-                    tex.SetPixel(x, y, new Color(1, 1, 1, a));
-                }
-            tex.Apply();
-            float b = radius + pad + 0.5f;
-            return Sprite.Create(tex, new Rect(0, 0, size, size), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect,
-                sliced ? new Vector4(b, b, b, b) : Vector4.zero);
         }
 
         // ------------------------------------------------------------------ builders
@@ -79,22 +53,6 @@ namespace WeddingRun
             img.type = sprite != null && sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
             img.pixelsPerUnitMultiplier = ppuMultiplier;
             return img;
-        }
-
-        /// <summary>Card with soft drop shadow.</summary>
-        public static RectTransform Card(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, Color color, Sprite shape = null, float shadowAlpha = 0.22f)
-        {
-            var holder = Rect(parent, name, anchor, pos, size);
-            if (shadowAlpha > 0)
-            {
-                var sh = Rect(holder, "Shadow", new Vector2(0.5f, 0.5f), new Vector2(0, -10), size + new Vector2(64, 64));
-                var si = Img(sh, Shadow, new Color(0.25f, 0.05f, 0.15f, shadowAlpha));
-                si.raycastTarget = false;
-                sh.anchorMin = Vector2.zero; sh.anchorMax = Vector2.one; sh.sizeDelta = new Vector2(64, 64);
-            }
-            var bg = Stretch(holder, "Bg");
-            Img(bg, shape ?? Round32, color);
-            return holder;
         }
 
         public static TextMeshProUGUI Label(Transform parent, string text, float size, Color color, TextAlignmentOptions align = TextAlignmentOptions.Center, bool bold = true)
@@ -132,39 +90,6 @@ namespace WeddingRun
             return t;
         }
 
-        public enum Style { Primary, Secondary, Gold, Ghost }
-
-        public static Button Btn(Transform parent, string text, Vector2 anchor, Vector2 pos, Vector2 size, Style style, UnityAction onClick, float fontSize = 40)
-        {
-            Color bg, fg;
-            switch (style)
-            {
-                case Style.Primary: bg = Palette.Rose; fg = Color.white; break;
-                case Style.Gold: bg = Palette.Gold; fg = Palette.Wine; break;
-                case Style.Ghost: bg = new Color(1, 1, 1, 0.22f); fg = Color.white; break;
-                default: bg = Color.white; fg = Palette.Wine; break;
-            }
-            var rt = Card(parent, "Btn_" + text, anchor, pos, size, bg, Pill, style == Style.Ghost ? 0 : 0.25f);
-            var bgImg = rt.Find("Bg").GetComponent<Image>();
-            if (style == Style.Primary || style == Style.Gold)
-            {
-                // subtle darker lip at the bottom for a tactile look
-                var lip = Stretch(rt, "Lip");
-                lip.SetSiblingIndex(bgImg.transform.GetSiblingIndex());
-                lip.offsetMin = new Vector2(0, -6); lip.offsetMax = new Vector2(0, -6);
-                Img(lip, Pill, style == Style.Primary ? Palette.RoseDark : Palette.GoldDark).raycastTarget = false;
-            }
-            var label = Label(rt, text, fontSize, fg);
-            label.enableWordWrapping = false;
-            var b = rt.gameObject.AddComponent<Button>();
-            b.targetGraphic = bgImg;
-            b.transition = Selectable.Transition.None;
-            b.onClick.AddListener(() => ClickSound?.Invoke());
-            if (onClick != null) b.onClick.AddListener(onClick);
-            rt.gameObject.AddComponent<ButtonJuice>();
-            return b;
-        }
-
         public static void SetButtonText(Button b, string text)
         {
             var t = b.GetComponentInChildren<TextMeshProUGUI>();
@@ -187,31 +112,41 @@ namespace WeddingRun
         public static Coroutine Tween(float duration, Action<float> step, Action done = null, float delay = 0)
             => runner.StartCoroutine(TweenCo(duration, step, done, delay));
 
+        static int generation;
+
+        /// <summary>Drop every running tween: the screens they animate are about to be destroyed.</summary>
+        public static void DropTweens() => generation++;
+
         static IEnumerator TweenCo(float duration, Action<float> step, Action done, float delay)
         {
+            int started = generation;
             if (delay > 0) yield return new WaitForSecondsRealtime(delay);
             float t = 0;
             while (t < duration)
             {
+                if (started != generation) yield break;
                 step(t / duration);
                 yield return null;
                 t += Time.unscaledDeltaTime;
             }
+            if (started != generation) yield break;
             step(1);
             done?.Invoke();
         }
 
-        /// <summary>Fade + pop a screen in.</summary>
+        /// <summary>Fade a screen in; if it has a "Card", that pops up over the darkened background.</summary>
         public static void Show(RectTransform screen, float delay = 0)
         {
             screen.gameObject.SetActive(true);
             var g = Group(screen);
             g.alpha = 0; g.interactable = true; g.blocksRaycasts = true;
-            screen.localScale = Vector3.one * 0.94f;
+            var card = screen.Find("Card");
+            Vector3 full = card ? card.localScale : Vector3.one;   // cards may be scaled down to fit narrow screens
+            if (card) card.localScale = full * 0.94f;
             Tween(0.32f, t =>
             {
                 g.alpha = EaseOutCubic(t);
-                screen.localScale = Vector3.one * Mathf.LerpUnclamped(0.94f, 1f, EaseOutBack(t));
+                if (card) card.localScale = full * Mathf.LerpUnclamped(0.94f, 1f, EaseOutBack(t));
             }, null, delay);
         }
 
@@ -230,19 +165,28 @@ namespace WeddingRun
         }
     }
 
-    /// <summary>Hover-grow / press-squish feedback for every button.</summary>
+    /// <summary>Feedback for every button: grows a little under the pointer, sinks towards its shadow when pressed.</summary>
     public class ButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {
-        float target = 1, current = 1;
-        public void OnPointerEnter(PointerEventData e) { target = 1.06f; UIKit.HoverSound?.Invoke(); }
-        public void OnPointerExit(PointerEventData e) { target = 1f; }
-        public void OnPointerDown(PointerEventData e) { target = 0.93f; }
-        public void OnPointerUp(PointerEventData e) { target = 1.04f; }
-        void OnDisable() { target = current = 1; transform.localScale = Vector3.one; }
+        public RectTransform face;   // the part that sinks (optional)
+        public float travel;
+        float target = 1, current = 1, press, down;
+        public void OnPointerEnter(PointerEventData e) { target = 1.03f; UIKit.HoverSound?.Invoke(); }
+        public void OnPointerExit(PointerEventData e) { target = 1f; press = 0; }
+        public void OnPointerDown(PointerEventData e) { target = 0.97f; press = 1; }
+        public void OnPointerUp(PointerEventData e) { target = 1.02f; press = 0; }
+        void OnDisable() { target = current = 1; press = down = 0; Apply(); }
         void Update()
         {
-            current = Mathf.Lerp(current, target, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 18f));
+            float k = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 24f);
+            current = Mathf.Lerp(current, target, k);
+            down = Mathf.Lerp(down, press, k);
+            Apply();
+        }
+        void Apply()
+        {
             transform.localScale = Vector3.one * current;
+            if (face) face.anchoredPosition = new Vector2(0, -travel * down);
         }
     }
 }

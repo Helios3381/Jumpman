@@ -114,8 +114,9 @@ namespace WeddingRun
         public ModelId? charger;   // obstacle that runs at the player in this city (jump!)
         public Color skyTop, skyBottom, fog, farGround, midGround, road, roadLine, curb, light, ambient, petalA, petalB;
         public float lightIntensity = 1.1f;
-        public float glow = 0.45f;  // how much the sun/moon light tints the horizon
-        public float trueSky;       // 1 = sky gradient shows the authored colours (linear colour-space correction)
+        public Color horizon;       // light along the horizon: lowest part of the sky and the haze in front of it
+        public float night;         // 1 = moon and stars, 0 = sun
+        public float moonlitWater;  // 1 = the moon is mirrored in the harbour behind the street
         public float startDistance; // within a lap (filled in automatically)
     }
 
@@ -143,9 +144,9 @@ namespace WeddingRun
                 index = 0, theme = 0, shortName = "香港", nameZh = "香港", nameEn = "HONG KONG", nameJa = "香港", shortEn = "Hong Kong", shortJa = "香港", length = 420,
                 foods = new[] { ModelId.PineappleBun }, overhead = ModelId.OverheadSign,
                 obstacles = new[] { ModelId.Cone, ModelId.Barrier, ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3 },
-                skyTop = C("#241C5C"), skyBottom = C("#F08AA6"), fog = C("#8F6FA8"), farGround = C("#2B3E6E"), midGround = C("#5B5373"),
-                road = C("#4A4658"), roadLine = C("#F4D35E"), curb = C("#C9C2D6"),
-                light = C("#FFE3F0"), ambient = C("#8A7FB0"), lightIntensity = 1.0f,
+                skyTop = C("#4A3A92"), skyBottom = C("#D07FB4"), horizon = C("#FFC6B0"), fog = C("#A87DB4"), farGround = C("#2B3E76"), midGround = C("#5F5679"),
+                road = C("#4C485E"), roadLine = C("#F4D35E"), curb = C("#BDB4CE"), night = 1, moonlitWater = 1,
+                light = C("#FFE3EC"), ambient = C("#857AAE"), lightIntensity = 1.0f,
                 petalA = C("#FFD86B"), petalB = C("#FF8FB1"),
             },
             new StageDef {
@@ -153,18 +154,18 @@ namespace WeddingRun
                 foods = new[] { ModelId.BubbleTea }, overhead = ModelId.OverheadBanner, charger = ModelId.ScooterRider,
                 obstacles = new[] { ModelId.Scooter, ModelId.Cone, ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3, ModelId.Barrier },
                 // night market at night
-                skyTop = C("#0E1033"), skyBottom = C("#4A3778"), fog = C("#3A3060"), farGround = C("#272A3E"), midGround = C("#4B4254"),
-                road = C("#403C48"), roadLine = C("#F6E7A6"), curb = C("#7A7084"),
-                light = C("#FFC98F"), ambient = C("#6A5A88"), lightIntensity = 0.8f,
+                skyTop = C("#17164A"), skyBottom = C("#463A86"), horizon = C("#A46FA6"), fog = C("#4C3F78"), farGround = C("#2F3154"), midGround = C("#574C64"),
+                road = C("#464155"), roadLine = C("#F6E7A6"), curb = C("#81768F"), night = 1,
+                light = C("#FFDAB4"), ambient = C("#8174AC"), lightIntensity = 1.0f,
                 petalA = C("#FFB347"), petalB = C("#FF6B6B"),
             },
             new StageDef {
                 index = 2, theme = 3, shortName = "名古屋", nameZh = "名古屋", nameEn = "NAGOYA", nameJa = "名古屋", shortEn = "Nagoya", shortJa = "名古屋", length = 420,
                 foods = new[] { ModelId.EbiFry, ModelId.MisoKatsu }, overhead = ModelId.OverheadNoren, charger = ModelId.SumoPig,
                 obstacles = new[] { ModelId.Suitcase, ModelId.Cone, ModelId.Barrier, ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3 },
-                skyTop = C("#7EC0EE"), skyBottom = C("#FFE3EC"), fog = C("#F3D7E3"), farGround = C("#7DB88A"), midGround = C("#B9DB9F"),
-                road = C("#8D8A96"), roadLine = C("#FFFFFF"), curb = C("#E6E0E8"),
-                light = C("#FFF0F5"), ambient = C("#C8B8D8"), lightIntensity = 1.15f,
+                skyTop = C("#62AEEA"), skyBottom = C("#B4DDF8"), horizon = C("#FFE9EE"), fog = C("#E6DAEA"), farGround = C("#7DB88A"), midGround = C("#B0D596"),
+                road = C("#8D8A9A"), roadLine = C("#FFFFFF"), curb = C("#D9D1DE"),
+                light = C("#FFF3EA"), ambient = C("#9C9DBE"), lightIntensity = 1.0f,
                 petalA = C("#FFC0D3"), petalB = C("#FFE4EE"),
             },
             new StageDef {
@@ -172,18 +173,18 @@ namespace WeddingRun
                 index = 3, theme = 5, shortName = "名古屋港", nameZh = "名古屋港", nameEn = "Port of Nagoya", nameJa = "名古屋港", shortEn = "Port of Nagoya", shortJa = "名古屋港", length = 315,
                 foods = new[] { ModelId.Rose }, overhead = ModelId.OverheadNoren,
                 obstacles = new[] { ModelId.Suitcase, ModelId.Cone, ModelId.Barrier, ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3 },
-                skyTop = C("#0B0E2E"), skyBottom = C("#33295E"), fog = C("#262148"), farGround = C("#1A3360"), midGround = C("#4A4558"),
-                road = C("#3A3644"), roadLine = C("#F6E7A6"), curb = C("#6A6476"),
-                light = C("#FFD8A8"), ambient = C("#564C7E"), lightIntensity = 0.75f, glow = 0.22f, trueSky = 1f,
+                skyTop = C("#0D1138"), skyBottom = C("#2B2766"), horizon = C("#6C5BA6"), fog = C("#332E66"), farGround = C("#1C3B74"), midGround = C("#4F4A6C"),
+                road = C("#3F3B53"), roadLine = C("#F6E7A6"), curb = C("#716A8B"), night = 1, moonlitWater = 1,
+                light = C("#FFE4C6"), ambient = C("#7469AA"), lightIntensity = 0.97f,
                 petalA = C("#FFE6A8"), petalB = C("#FFB0C8"),
             },
             new StageDef {
                 index = 4, theme = 1, shortName = "金門", nameZh = "金門", nameEn = "KINMEN", nameJa = "金門", shortEn = "Kinmen", shortJa = "金門", length = 560,
                 foods = new[] { ModelId.GongCandy }, overhead = ModelId.OverheadFirecracker,
                 obstacles = new[] { ModelId.LiquorJar, ModelId.BrickWall, ModelId.Cone, ModelId.GiftStack2, ModelId.GiftStack3 },
-                skyTop = C("#3E8EDB"), skyBottom = C("#D8F1FF"), fog = C("#BFE0F2"), farGround = C("#2E9BB0"), midGround = C("#E3CDA2"),
-                road = C("#C98E6B"), roadLine = C("#FFF3DE"), curb = C("#9C5B45"),
-                light = C("#FFF4E0"), ambient = C("#A9C7E0"), lightIntensity = 1.2f,
+                skyTop = C("#2F86DC"), skyBottom = C("#86C8F3"), horizon = C("#E4F6FB"), fog = C("#BFE0F2"), farGround = C("#2E9BB6"), midGround = C("#E3CDA2"),
+                road = C("#C98E6B"), roadLine = C("#FFF3DE"), curb = C("#A8644C"),
+                light = C("#FFF4E0"), ambient = C("#8FA5C2"), lightIntensity = 1.02f,
                 petalA = C("#FFFFFF"), petalB = C("#FFE08A"),
             },
             new StageDef {
@@ -191,18 +192,18 @@ namespace WeddingRun
                 index = 5, theme = 6, shortName = "文定", nameZh = "文定", nameEn = "ENGAGEMENT", nameJa = "婚約（文定）", shortEn = "Engagement", shortJa = "婚約", length = 420,
                 foods = new[] { ModelId.WeddingCookie, ModelId.SweetTea }, overhead = ModelId.OverheadBaxian,
                 obstacles = new[] { ModelId.GiftStack1, ModelId.GiftStack2, ModelId.GiftStack3, ModelId.LiquorJar },
-                skyTop = C("#7FC4EE"), skyBottom = C("#FFE9CF"), fog = C("#F6DCC4"), farGround = C("#5FAE6E"), midGround = C("#E8D3AE"),
-                road = C("#CBBFAC"), roadLine = C("#E5A93C"), curb = C("#9C5B45"),
-                light = C("#FFF2DC"), ambient = C("#C9B9A8"), lightIntensity = 1.15f,
+                skyTop = C("#63B4E8"), skyBottom = C("#BFE3EF"), horizon = C("#FFF1DC"), fog = C("#DDE4DF"), farGround = C("#49ACB9"), midGround = C("#E6CFA8"),
+                road = C("#CBBCA6"), roadLine = C("#E5A93C"), curb = C("#A8644C"),
+                light = C("#FFF0D6"), ambient = C("#A39CAA"), lightIntensity = 1.0f,
                 petalA = C("#E5232E"), petalB = C("#F0B850"),
             },
             new StageDef {
                 index = 6, theme = 4, shortName = "婚禮", nameZh = "婚禮會場", nameEn = "WEDDING", nameJa = "結婚式場", shortEn = "Wedding", shortJa = "結婚式", length = 700,
                 foods = new[] { ModelId.WeddingCookie }, overhead = ModelId.OverheadGarland,
                 obstacles = new[] { ModelId.GiftStack1, ModelId.GiftStack2, ModelId.ChampagneTower, ModelId.Suitcase, ModelId.GiftStack3 },
-                skyTop = C("#2A1E55"), skyBottom = C("#FF9DB0"), fog = C("#C98AB0"), farGround = C("#5E9A6E"), midGround = C("#8CC08A"),
-                road = C("#B3243B"), roadLine = C("#F2C66D"), curb = C("#FFF3E6"),
-                light = C("#FFE6D0"), ambient = C("#B596C0"), lightIntensity = 1.05f,
+                skyTop = C("#5B46A0"), skyBottom = C("#EE93B8"), horizon = C("#FFCFC4"), fog = C("#C79CCB"), farGround = C("#5E9A6E"), midGround = C("#86B984"),
+                road = C("#B3243B"), roadLine = C("#F2C66D"), curb = C("#F1E0DC"), night = 1,
+                light = C("#FFE6D4"), ambient = C("#A08ABA"), lightIntensity = 1.0f,
                 petalA = C("#FF6F91"), petalB = C("#FFD36E"),
             },
         };

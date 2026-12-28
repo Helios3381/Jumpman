@@ -27,6 +27,12 @@ namespace WeddingRun
         public TMP_FontAsset fontRegular;
         [Tooltip("Fallback for Japanese-only kanji that the Chinese font does not have")]
         public TMP_FontAsset fontJapanese;
+        [Tooltip("Heavy serif of the UI: titles, buttons, names")]
+        public TMP_FontAsset fontSerif;
+        [Tooltip("The same serif with large glyphs: LOVE RUN, scores, countdown")]
+        public TMP_FontAsset fontDisplay;
+        public Material uiShapeMaterial;
+        public Material sceneryMaterial;
         public AudioClip music;
         public AudioClip gameOverMusic;
         public AudioClip jumpSound;
@@ -97,6 +103,8 @@ namespace WeddingRun
             SfxBank.Build();
             ModelFactory.Init(litMaterial, unlitMaterial, vertexColorMaterial, fadeMaterial, fontBold);
             UIKit.Init(this, fontBold, fontRegular != null ? fontRegular : fontBold);
+            UITheme.Init(fontSerif, fontDisplay, uiShapeMaterial);
+            Kit.Material = sceneryMaterial;
             UIKit.ClickSound = () => PlaySfx(SfxBank.Click, 0.8f);
             UIKit.HoverSound = () => PlaySfx(SfxBank.Hover, 0.5f);
 
@@ -120,7 +128,7 @@ namespace WeddingRun
             sun.shadowStrength = 0.55f;
             sun.transform.rotation = Quaternion.Euler(48f, -35f, 0f);
 
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogStartDistance = 45f;
@@ -170,6 +178,7 @@ namespace WeddingRun
                 gameObject.AddComponent<AutoShot>();
             else if (System.Array.IndexOf(cmd, "-autorec") >= 0)
                 gameObject.AddComponent<AutoRec>();
+            ModelFactory.Prepare();
         }
 
         void Start()
@@ -517,6 +526,7 @@ namespace WeddingRun
                 curTheme = th;
                 env.SetStage(th, false);
             }
+            env.Prepare(Stages.ThemeAt(distance + 150f));
             int s = Stages.IndexAt(distance);
             int l = Stages.LapAt(distance);
             if (s == stage && l == lap) return;
@@ -759,14 +769,17 @@ namespace WeddingRun
             env.Firework(cam.transform.position + new Vector3(10f, 22f, 60f));
         }
 
+        /// <summary>What they stand on: the pavement behind the road, the one in front of it, or the road.</summary>
+        static float Floor(float z) => z > 2.6f ? 0.12f : z < -3.4f ? 0.055f : 0f;
+
         void SpawnGuests()
         {
             var root = hazardRoot;
             // (x, z): back row behind the couple, two at the sides in front
             Vector2[] spots =
             {
-                new Vector2(-9.6f, 2.4f), new Vector2(-8.0f, 3.0f), new Vector2(-6.6f, 2.6f), new Vector2(-4.0f, 2.7f),
-                new Vector2(-2.4f, 3.0f), new Vector2(-1.0f, 2.3f), new Vector2(-11.2f, -3.9f), new Vector2(1.2f, -3.9f),
+                new Vector2(-9.6f, 2.2f), new Vector2(-8.0f, 3.2f), new Vector2(-6.6f, 2.95f), new Vector2(-4.0f, 3.0f),
+                new Vector2(-2.4f, 3.2f), new Vector2(-1.0f, 2.2f), new Vector2(-11.2f, -3.9f), new Vector2(1.2f, -3.9f),
             };
             for (int i = 0; i < spots.Length; i++)
             {
@@ -775,7 +788,7 @@ namespace WeddingRun
                 float dx = CoupleRunner.GroomX - 0.3f - g.x, dz = 0.2f - g.z;
                 g.t.localRotation = Quaternion.Euler(0, Mathf.Atan2(-dz, dx) * Mathf.Rad2Deg, 0);
                 g.t.localScale = Vector3.zero;
-                g.t.position = new Vector3(g.x, 0, g.z);
+                g.t.position = new Vector3(g.x, Floor(g.z), g.z);
                 guests.Add(g);
             }
         }
@@ -794,7 +807,7 @@ namespace WeddingRun
                 if (g.t)
                 {
                     g.t.localScale = Vector3.one * (g.appear <= 0 ? 0 : UIKit.EaseOutBack(a));
-                    g.t.position = new Vector3(g.x, hop, g.z);
+                    g.t.position = new Vector3(g.x, Floor(g.z) + hop, g.z);
                     float wave = Mathf.Sin(tt * 1.3f) * 25f;
                     g.armL.localRotation = Quaternion.Euler(0, 0, cheering ? 150 + wave : 20);
                     g.armR.localRotation = Quaternion.Euler(0, 0, cheering ? 150 - wave : 150 + wave);  // keep waving goodbye
